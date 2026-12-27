@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="a/icon.png">
 <link rel="manifest" href="app.webmanifest">
 <title>inviva</title>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=7">
 </head><body>
 <div id="stage">
   <div id="back"></div>
@@ -42,8 +42,8 @@
     <div class="names on" data-t="garden">
       <svg class="orn w" data-c="pre" viewBox="0 0 160 26"><path d="M4 13C30 13 40 3 56 9S70 18 74 13M156 13C130 13 120 3 104 9S90 18 86 13"/><circle cx="75" cy="13" r="7"/><circle cx="85" cy="13" r="7"/></svg>
       <p class="o-pre w" data-c="pre">Witamy<br>na naszym weselu</p>
+      <h1 class="o-names w wipe" data-c="n1"><canvas id="g1"></canvas></h1>
       <p class="o-sub w" data-c="sub">Święto miłości</p>
-      <h1 class="o-names w wipe" data-c="n1"><canvas id="g1"></canvas><span class="amp">&amp;</span><canvas id="g2"></canvas></h1>
     </div>
     <div class="hint w" data-c="scroll"><span>przewiń</span><i></i></div>
   </section>
@@ -53,13 +53,13 @@
     <p class="big r" id="l-date"></p>
     <p class="town r" id="l-venue"></p>
     <a class="btn r reply">Odpowiedz na zaproszenie</a>
-    <div class="pola">
-      <figure data-par=".10" style="--x:3%;--y:30px;--a:-7deg"><div><img src="a/o-p1.jpg" alt=""><figcaption>Brama</figcaption></div></figure>
-      <figure data-par="-.06" style="--x:53%;--y:0px;--a:6deg"><div><img src="a/o-p3.jpg" alt=""><figcaption>Nasz łuk</figcaption></div></figure>
-      <figure data-par=".16" style="--x:29%;--y:210px;--a:-2deg"><div><img src="a/o-p2.jpg" alt=""><figcaption>Ścieżka</figcaption></div></figure>
-      <figure data-par="-.02" style="--x:2%;--y:400px;--a:5deg"><div><img src="a/o-p4.jpg" alt=""><figcaption>Światło świec</figcaption></div></figure>
-      <figure data-par=".08" style="--x:54%;--y:370px;--a:-5deg"><div><img src="a/o-p5.jpg" alt=""><figcaption>Białe róże</figcaption></div></figure>
-    </div>
+  </section>
+  <section class="sec" id="s-venue" data-t="garden">
+    <h2 class="r">Tu będziemy świętować</h2>
+    <figure class="ph r"><img src="a/o-v1.jpg" alt=""><figcaption>Ceremonia</figcaption></figure>
+    <figure class="ph r"><img src="a/o-v2.jpg" alt=""><figcaption>Sala</figcaption></figure>
+    <figure class="ph r"><img src="a/o-v3.jpg" alt=""><figcaption>Kolacja przy stole</figcaption></figure>
+    <figure class="ph r"><img src="a/o-v4.jpg" alt=""><figcaption>Parkiet</figcaption></figure>
   </section>
   <section class="sec" id="s-letter" data-t="garden">
     <h2 class="r">Drodzy Goście,</h2>
@@ -100,7 +100,7 @@
 <canvas id="cover"></canvas>
 <canvas id="glitter"></canvas>
 <canvas id="gate" data-t="garden"></canvas>
-<div id="card" data-t="garden"><div class="rise w" data-c="card"><div class="fly w" data-c="fly"><small>Zaproszenie ślubne</small><i></i><em id="c-names"></em><span>Jesteście zaproszeni</span></div></div></div>
+<div id="card" data-t="garden"><div class="w" data-c="card"><i class="orn2"></i><small>Zaproszenie<br>ślubne</small><i></i><em id="c-names"></em><span>Jesteście zaproszeni</span><b id="c-date"></b></div></div>
 <div id="night" data-t="stars"></div>
 <canvas id="stars" data-t="stars"></canvas>
 <div id="invite" data-t="stars"><canvas id="script"></canvas><p>na nasz ślub</p></div>
@@ -124,8 +124,8 @@
   <button class="btn o" id="rollall">🎲 Losuj wszystko</button>
   <button class="btn" id="start" disabled>Ładuję film…</button>
 </div>
-<script src="data.js?v=5"></script>
-<script src="fx.js?v=5"></script>
-<script src="themes.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="data.js?v=7"></script>
+<script src="fx.js?v=7"></script>
+<script src="themes.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body></html>

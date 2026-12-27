@@ -43,7 +43,7 @@ const THEME = (() => {
     }
     sc.globalAlpha = 1; sc.globalCompositeOperation = 'source-over';
   }
-  let script, inviteOn = false, clock = 0;
+  let script;
   const starsT = {
     lead: 4.4,
     init() {},
@@ -58,7 +58,7 @@ const THEME = (() => {
       return [];
     },
     start() {
-      timers.forEach(clearTimeout); timers = []; burst = -1; clock = 0;
+      timers.forEach(clearTimeout); timers = []; burst = -1;
       [sc, sw, sh] = sizeCv(q('#stars'), Math.min(devicePixelRatio || 1, 2));
       const n = Math.round(sw * sh / 330);
       stars = Array.from({length: n}, () => { const y = Math.random() * sh; return {x: Math.random() * sw, y, vx: 0, vy: 0, r: Math.random() > .94 ? 3.2 + Math.random() * 2.6 : .9 + Math.random() * 1.9, f: 1 + Math.random() * 3, p: Math.random() * 7, wait: (1 - y / sh) * .7 + Math.random() * .15, die: 1.6 + Math.pow(Math.random(), .7) * 4.2, hit: false}; });
@@ -75,7 +75,8 @@ const THEME = (() => {
       burst = 0; q('#intro-s').style.opacity = 0;
       later(900, () => { q('#invite').className = 'on'; script.start = performance.now(); });
       later(2500, () => q('#invite p').className = 'on');
-      later(4300, () => { q('#invite').className = ''; q('#night').style.opacity = 0; });
+      later(4200, () => { q('#invite').className = ''; });
+      later(4500, () => q('#night').style.opacity = 0);
       playFilm(4400);
     },
     run(dt, now) { if (burst < 0) return; burst += dt; if (burst < 6.2) drawStars(dt, now / 1000); else if (q('#stars').style.opacity !== '0') q('#stars').style.opacity = 0; drawPen(script, now); },
@@ -83,54 +84,49 @@ const THEME = (() => {
   };
 
   /* ----- 3: dziurka od klucza i ogród ----- */
-  let gc, gw, gh, plate, zoom = -1, polas = [], stickyTop = 0;
-  // dziurka: koło + rozszerzający się trzon, środek koła w (0,0), promień 1
-  const hole = new Path2D(); hole.arc(0, 0, 1, Math.PI * .66, Math.PI * .34); hole.lineTo(.92, 2.55); hole.quadraticCurveTo(.98, 2.82, .68, 2.82); hole.lineTo(-.68, 2.82); hole.quadraticCurveTo(-.98, 2.82, -.92, 2.55); hole.closePath();
-  function makePlate() {
-    plate = document.createElement('canvas'); const dpr = Math.min(devicePixelRatio || 1, 2); plate.width = gw * dpr; plate.height = gh * dpr;
-    const x = plate.getContext('2d'); x.scale(dpr, dpr);
-    x.fillStyle = '#4c050c'; x.fillRect(0, 0, gw, gh);
-    // aksamitne fałdy
-    for (let i = -1, px = -20; px < gw + 40; i++) { const w = 34 + ((i * 37 % 29) + 29) % 29, g = x.createLinearGradient(px, 0, px + w, 0); g.addColorStop(0, 'rgba(0,0,0,.45)'); g.addColorStop(.5, 'rgba(190,24,34,.55)'); g.addColorStop(1, 'rgba(0,0,0,.45)'); x.fillStyle = g; x.fillRect(px, 0, w, gh); px += w; }
-    const v = x.createRadialGradient(gw / 2, gh * .42, gw * .2, gw / 2, gh * .5, gh * .72); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(10,0,2,.8)'); x.fillStyle = v; x.fillRect(0, 0, gw, gh);
-  }
+  let gc, gw, gh, zoom = -1;
+  // płyta z zamkiem: render 3D (kołnierz, połysk, cienie) z otworem w przezroczystości
+  const plate = new Image(); if (AD.theme === 'garden') plate.src = 'a/o-keyhole.webp';
+  const PW = 1206, PH = 2622, KY = .335 * PH + 1.7 * 262;
   function drawGate(k) {
-    const e = k * k * k, s = 1 + e * 13, r = Math.min(gw, gh * .5) * .29 * s, cx = gw / 2, cy = gh * .405 + (gh * .5 - gh * .405) * k - r * .5 * e;
-    gc.clearRect(0, 0, gw, gh); gc.drawImage(plate, 0, 0, gw, gh);
-    gc.save(); gc.translate(cx, cy); gc.scale(r, r);
-    gc.shadowColor = 'rgba(0,0,0,.8)'; gc.shadowBlur = 40; gc.lineJoin = 'round';
-    gc.lineWidth = .26; gc.strokeStyle = '#6d0a12'; gc.stroke(hole); gc.shadowBlur = 0;
-    gc.lineWidth = .17; gc.strokeStyle = '#a81b25'; gc.stroke(hole);
-    gc.lineWidth = .05; gc.strokeStyle = 'rgba(255,150,140,.75)'; gc.stroke(hole);
-    gc.globalCompositeOperation = 'destination-out'; gc.fill(hole);
-    gc.globalCompositeOperation = 'source-over'; gc.clip(hole); gc.lineWidth = .16; gc.strokeStyle = 'rgba(30,0,4,.45)'; gc.stroke(hole);
-    gc.restore();
+    const e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, s = Math.pow(9, e);
+    const f = Math.max(gw / PW, gh / PH), ox = (gw - PW * f) / 2, oy = (gh - PH * f) / 2, ax = ox + PW / 2 * f, ay = oy + KY * f;
+    gc.clearRect(0, 0, gw, gh);
+    // scena za zamkiem w ciepłym półmroku, rozjaśnia się przy wejściu
+    gc.globalAlpha = 1; const dim = gc.createLinearGradient(0, gh * .22, 0, gh * .46); dim.addColorStop(0, `rgba(58,16,4,${.62 * (1 - e)})`); dim.addColorStop(1, `rgba(74,26,4,${.22 * (1 - e)})`); gc.fillStyle = dim; gc.fillRect(0, 0, gw, gh);
+    if (!plate.naturalWidth) { gc.fillStyle = '#3d0308'; gc.fillRect(0, 0, gw, gh); return; }
+    gc.save(); gc.globalAlpha = k < .8 ? 1 : (1 - k) / .2;
+    gc.translate(ax + (gw / 2 - ax) * e, ay + (gh / 2 - ay) * e); gc.scale(s, s); gc.translate(-ax, -ay);
+    gc.drawImage(plate, ox, oy, PW * f, PH * f); gc.restore();
   }
   const garden = {
-    lead: .4,
+    lead: 1.4,
+    ready: () => plate.decode().catch(() => {}),
     init() {
+      plate.onload = () => { if (state === 'glitter') drawGate(0); };
       all('.reply').forEach(b => b.onclick = () => scroller.scrollTo({top: absTop(q('#s-rsvp')), behavior: 'smooth'}));
     },
     fill(v, d) {
-      const a = prepName(q('#g1'), S.bride, 46, '#2f3b2c', 'rgba(255,248,236,1)'), b = prepName(q('#g2'), S.groom, 46, '#2f3b2c', 'rgba(255,248,236,1)'); a.cue = b.cue = 'n1';
-      q('#c-names').textContent = S.bride + ' & ' + S.groom; fit(q('#c-names'), 34);
+      const a = prepName(q('#g1'), S.bride + ' & ' + S.groom, 50, '#2f3b2c', 'rgba(255,248,236,1)'); a.cue = 'n1'; a.dur = 2;
+      const n = q('#c-names'); n.textContent = S.bride + ' & ' + S.groom; let size = 82; n.style.fontSize = size + 'px';
       // szerokość karty jest stała, więc długie pary imion zmniejszamy
-      const n = q('#c-names'); let size = parseFloat(n.style.fontSize); n.style.whiteSpace = 'nowrap'; n.style.display = 'inline-block'; while (n.offsetWidth > 214 && size > 18) n.style.fontSize = --size + 'px';
+      while (n.offsetWidth > 490 && size > 40) n.style.fontSize = --size + 'px';
+      q('#c-date').textContent = pl(S.date).replace(/\./g, ' · ');
       const day = d.toLocaleDateString('pl-PL', {weekday: 'long'});
       q('#l-date').innerHTML = day[0].toUpperCase() + day.slice(1) + ',<br>' + d.toLocaleDateString('pl-PL', {day: 'numeric', month: 'long', year: 'numeric'});
       q('#l-venue').textContent = v[0] + ', ' + v[1];
       q('#l-sign').textContent = S.bride + ' & ' + S.groom;
-      return [a, b];
+      return [a];
     },
     start() {
-      zoom = -1; const g = q('#gate'); g.style.display = ''; [gc, gw, gh] = sizeCv(g, Math.min(devicePixelRatio || 1, 2)); makePlate(); drawGate(0);
+      zoom = -1; const g = q('#gate'); g.style.display = ''; [gc, gw, gh] = sizeCv(g, Math.min(devicePixelRatio || 1, 2)); drawGate(0);
       const i = q('#intro-o'); i.style.display = 'block'; i.style.opacity = 1; q('#sticky').classList.remove('on');
+      document.body.classList.add('closed');
     },
     cover() {},
-    open() { zoom = 0; q('#intro-o').style.opacity = 0; playFilm(350); },
-    run(dt) { if (zoom < 0) return; zoom += dt / 1.8; if (zoom >= 1) { zoom = -1; q('#gate').style.display = 'none'; } else drawGate(zoom); },
+    open() { zoom = 0; q('#intro-o').style.opacity = 0; document.body.classList.remove('closed'); playFilm(1400); },
+    run(dt) { if (zoom < 0) return; zoom += dt / 2.7; if (zoom >= 1) { zoom = -1; q('#gate').style.display = 'none'; } else drawGate(zoom); },
     scroll(sm, vh) {
-      for (const f of all('.pola figure')) { const box = f.parentElement, off = absTop(box) + box.offsetHeight / 2 - (sm + vh / 2); f.style.transform = `translate3d(0,${(off * f.dataset.par).toFixed(1)}px,0)`; }
       q('#sticky').classList.toggle('on', sm > vh * 1.6 && sm + vh * .6 < absTop(q('#s-rsvp')));
     }
   };

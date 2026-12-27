@@ -128,7 +128,7 @@ let cues = [];
 async function start() {
   if (state !== 'form') return;
   state = 'starting'; pin();
-  await Promise.all([document.fonts.load('70px GV', S.bride + S.groom), document.fonts.load('40px PO', (S.bride + S.groom).toUpperCase())]).catch(() => {});
+  await Promise.all([document.fonts.load('70px GV', S.bride + S.groom), document.fonts.load('40px PO', (S.bride + S.groom).toUpperCase()), THEME.ready && THEME.ready()]).catch(() => {});
   fill(); save(); state = 'glitter'; startedAt = performance.now();
   $('#form').style.display = 'none';
   scroller.scrollTop = 0; scroller.classList.add('locked'); sm = 0; last = {};
