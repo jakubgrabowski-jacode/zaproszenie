@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pl"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="inviva">
+<meta name="theme-color" content="#14070a">
+<link rel="icon" href="a/icon.png">
+<link rel="apple-touch-icon" href="a/icon.png">
+<link rel="manifest" href="app.webmanifest">
+<title>inviva</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div id="stage">
+  <div id="back"></div>
+  <div id="hero">
+    <video id="film" muted playsinline webkit-playsinline preload="auto" disableremoteplayback></video>
+    <img id="poster" src="a/first.jpg" alt="">
+    <div id="veil"></div>
+  </div>
+</div>
+<canvas id="dust"></canvas>
+<main id="scroll" class="locked">
+  <section id="s-hero">
+    <div class="names">
+      <p class="pre w" data-c="pre">Wraz z rodzicami</p>
+      <h1><span class="w wipe" data-c="n1" id="o-bride"></span><span class="w amp" data-c="amp">&amp;</span><span class="w wipe" data-c="n2" id="o-groom"></span></h1>
+      <p class="sub w" data-c="sub">zapraszają na swój ślub</p>
+      <p class="date w" data-c="date" id="o-date"></p>
+      <p class="ven w" data-c="venue" id="o-venue1"></p>
+    </div>
+    <div class="hint w" data-c="scroll"><span>przewiń</span><i></i></div>
+  </section>
+  <section class="sec" id="s-count">
+    <h2 class="r">Widzimy się za</h2>
+    <div class="cd r"><div><b id="cd-d">0</b><small>dni</small></div><div><b id="cd-h">00</b><small>godz.</small></div><div><b id="cd-m">00</b><small>min</small></div><div><b id="cd-s">00</b><small>sek.</small></div></div>
+    <h2 class="r" id="o-month"></h2>
+    <div class="cal r" id="cal"></div>
+    <a class="btn r" id="ics" download="slub.ics">Dodaj do kalendarza</a>
+  </section>
+  <section class="sec" id="s-place">
+    <h2 class="r">Gdzie</h2>
+    <p class="place r" id="o-venue2"></p><p class="town r" id="o-town"></p>
+    <div class="map r"><svg viewBox="0 0 320 170" preserveAspectRatio="xMidYMid slice">
+      <g class="roads"><path d="M-10 130 C60 110 90 160 170 140 S270 90 340 105"/><path d="M40 -10 C55 50 20 90 70 180"/><path d="M250 -10 C230 40 290 90 260 180"/><path d="M-10 45 C80 60 150 20 340 40"/></g>
+      <path id="route" pathLength="1" d="M28 150 C80 130 70 80 130 84 S190 130 214 70"/>
+      <g class="pin" transform="translate(214 70)"><circle class="pulse" r="10"/><path d="M0 0 C-4 -8 -13 -14 -13 -24 A13 13 0 1 1 13 -24 C13 -14 4 -8 0 0Z"/><circle cy="-24" r="4.5" fill="#5a0f1f"/></g>
+    </svg></div>
+    <a class="btn r" id="go" target="_blank" rel="noopener">Prowadź do nas</a>
+    <h2 class="r">Plan dnia</h2>
+    <div class="plan" id="plan"></div>
+  </section>
+  <section class="sec" id="s-rsvp">
+    <h2 class="r">Będziesz z nami?</h2>
+    <p class="note r" id="o-rsvp"></p>
+    <input class="in r" placeholder="Imię i nazwisko" autocomplete="off">
+    <div class="row r" id="yn"><button class="btn o" data-v="1">Będę</button><button class="btn o" data-v="0">Nie dam rady</button></div>
+    <div class="in r step">Liczba osób <span><button id="minus">−</button><b id="guests">2</b><button id="plus">+</button></span></div>
+    <input class="in r" placeholder="Menu: klasyczne" autocomplete="off">
+    <input class="in r" placeholder="Piosenka na parkiet" autocomplete="off">
+    <button class="btn r" id="send">Potwierdzam</button>
+  </section>
+</main>
+<canvas id="glitter"></canvas>
+<canvas id="cover"></canvas>
+<div id="intro">
+  <p class="t1">Pod brokatem czeka zaproszenie<small id="o-ini"></small></p>
+  <p class="t2"><em>Dmuchnij</em>albo przetrzyj palcem</p>
+</div>
+<div id="final"><em>Do zobaczenia!</em><h3 id="o-final"></h3><p id="o-final2"></p><button id="closefinal" class="btn o">Wróć</button></div>
+<canvas id="conf"></canvas>
+<div id="corner"></div>
+<div id="form">
+  <h4 id="f-title"></h4>
+  <div id="fields"></div>
+  <label class="sw"><input type="checkbox" id="f-real"> Prawdziwy lokal <small>(wyłącz do publikacji bez zgody lokalu)</small></label>
+  <button class="btn o" id="rollall">🎲 Losuj wszystko</button>
+  <button class="btn" id="start" disabled>Ładuję film…</button>
+  <label class="sw"><input type="checkbox" id="f-mic" checked> Dmuchanie (mikrofon)</label>
+</div>
+<script src="data.js"></script>
+<script src="fx.js"></script>
+<script src="app.js"></script>
+</body></html>

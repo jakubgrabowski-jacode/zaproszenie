@@ -1,0 +1,181 @@
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const film = $('#film'), scroller = $('#scroll'), KEY = 'inviva-' + AD.id;
+const MIESIACE = ['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'];
+const rnd = a => a[Math.random() * a.length | 0];
+const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const pl = s => s.split('-').reverse().join('.');
+
+/* ---------- formularz (wspólny dla wszystkich reklam) ---------- */
+let S = {...AD.defaults}, L = {};
+try { const x = JSON.parse(localStorage.getItem(KEY)); if (x) { S = {...S, ...x.S}; L = x.L || {}; } } catch (e) {}
+const venues = () => S.real ? VENUES : FAKE;
+const saturdays = []; for (let d = new Date(2027, 4, 1); d < new Date(2027, 9, 1); d.setDate(d.getDate() + 1)) if (d.getDay() === 6) saturdays.push(iso(d));
+const before = (s, days) => { const d = new Date(s + 'T12:00'); d.setDate(d.getDate() - days); return iso(d); };
+const FIELDS = [
+  ['bride', 'Panna młoda', 'text', () => rnd(BRIDES)], ['groom', 'Pan młody', 'text', () => rnd(GROOMS)],
+  ['date', 'Data ślubu', 'date', () => rnd(saturdays)], ['time', 'Godzina ślubu', 'time', () => rnd(['13:00','14:00','15:00','16:00','17:00'])],
+  ['venue', 'Lokal', 'venue', () => Math.random() * venues().length | 0], ['plan', 'Plan dnia', 'plan', () => Math.random() * PLANS.length | 0],
+  ['rsvp', 'Potwierdź do', 'date', () => before(S.date, rnd([30, 42, 45, 60]))]
+];
+const save = () => localStorage.setItem(KEY, JSON.stringify({S, L}));
+function form() {
+  $('#f-title').textContent = AD.title; $('#f-real').checked = S.real;
+  $('#fields').innerHTML = '';
+  for (const [k, label, type, roll] of FIELDS) {
+    const row = document.createElement('div'); row.className = 'f' + (L[k] ? ' locked' : '');
+    row.innerHTML = `<small>${label}</small>`;
+    let el;
+    if (type === 'venue' || type === 'plan') {
+      el = document.createElement('select');
+      (type === 'venue' ? venues().map(v => v[0] + ', ' + v[1]) : PLANS.map((p, i) => ['klasyczny', 'wczesny z tortem', 'plener'][i])).forEach((n, i) => el.add(new Option(n, i)));
+    } else { el = document.createElement('input'); el.type = type; }
+    el.value = S[k];
+    el.onchange = () => { S[k] = type === 'venue' || type === 'plan' ? +el.value : el.value || S[k]; save(); };
+    const dice = document.createElement('button'), lock = document.createElement('button');
+    dice.className = 'dice'; dice.textContent = '🎲'; lock.className = 'lock'; lock.textContent = '🔒';
+    dice.onclick = () => { const old = S[k]; for (let i = 0; i < 9 && S[k] === old; i++) S[k] = roll(); el.value = S[k]; save(); };
+    lock.onclick = () => { L[k] = !L[k]; row.classList.toggle('locked', L[k]); save(); };
+    row.append(el, dice, lock); $('#fields').append(row);
+  }
+}
+$('#rollall').onclick = () => { for (const [k, , , roll] of FIELDS) if (!L[k]) S[k] = roll(); save(); form(); };
+$('#f-real').onchange = e => { S.real = e.target.checked; S.venue = 0; L.venue = false; save(); form(); };
+
+/* ---------- treść zaproszenia ---------- */
+let target, guests = 2;
+function fill() {
+  const v = venues()[S.venue] || venues()[0], d = new Date(S.date + 'T' + S.time), y = d.getFullYear(), m = d.getMonth(), day = d.getDate();
+  target = d;
+  $('#o-bride').textContent = S.bride; $('#o-groom').textContent = S.groom;
+  $('#o-ini').textContent = S.bride[0] + ' · ' + S.groom[0];
+  $('#o-date').textContent = pl(S.date).replace(/\./g, ' · ');
+  $('#o-venue1').textContent = v[0] + ', ' + v[1];
+  $('#o-venue2').textContent = v[0]; $('#o-town').textContent = v[1] + ', woj. ' + v[2];
+  $('#o-month').textContent = MIESIACE[m] + ' ' + y;
+  const offset = (new Date(y, m, 1).getDay() + 6) % 7, len = new Date(y, m + 1, 0).getDate();
+  $('#cal').innerHTML = [...'PWŚCPSN'].map(c => `<i class="h">${c}</i>`).join('') + '<i></i>'.repeat(offset) + Array.from({length: len}, (_, i) => i + 1 === day ? `<i class="on"><b>${day}</b></i>` : `<i>${i + 1}</i>`).join('');
+  $('#go').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(v[0] + ', ' + v[1]);
+  $('#plan').innerHTML = PLANS[S.plan].map(p => `<p class="r"><b>${p[0]}</b>${p[1]}</p>`).join('');
+  $('#o-rsvp').textContent = 'Daj znać do ' + pl(S.rsvp);
+  $('#o-final').textContent = S.bride + ' & ' + S.groom; $('#o-final2').textContent = pl(S.date).replace(/\./g, ' · ');
+  const stamp = S.date.replace(/-/g, '') + 'T' + S.time.replace(':', '') + '00';
+  $('#ics').href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(['BEGIN:VCALENDAR','VERSION:2.0','PRODID:inviva','BEGIN:VEVENT','UID:' + stamp + '@inviva','DTSTAMP:' + stamp,'DTSTART:' + stamp,'SUMMARY:Ślub ' + S.bride + ' i ' + S.groom,'LOCATION:' + v[0] + '\\, ' + v[1],'END:VEVENT','END:VCALENDAR'].join('\r\n'));
+}
+let last = {};
+function countdown() {
+  let s = Math.max(0, (target - Date.now()) / 1000 | 0);
+  const v = {d: s / 86400 | 0, h: String(s / 3600 % 24 | 0).padStart(2, '0'), m: String(s / 60 % 60 | 0).padStart(2, '0'), s: String(s % 60).padStart(2, '0')};
+  for (const k in v) if (last[k] !== v[k]) { const el = $('#cd-' + k); el.textContent = v[k]; el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick'); }
+  last = v;
+}
+
+/* ---------- dmuchanie ---------- */
+let mic, analyser, actx, bins;
+async function micOn() {
+  if (!$('#f-mic').checked || !navigator.mediaDevices) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume();
+    mic = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}});
+    analyser = actx.createAnalyser(); analyser.fftSize = 1024; analyser.smoothingTimeConstant = .5;
+    actx.createMediaStreamSource(mic).connect(analyser); bins = new Uint8Array(analyser.frequencyBinCount);
+  } catch (e) { analyser = null; }
+}
+const micOff = () => { if (mic) mic.getTracks().forEach(t => t.stop()); mic = analyser = null; };
+function breath() { // dmuchnięcie = mocny, niski szum
+  if (!analyser) return 0;
+  analyser.getByteFrequencyData(bins); let s = 0; for (let i = 1; i < 12; i++) s += bins[i]; s /= 11;
+  return s > 150 ? Math.min(1.6, (s - 150) / 55 + .35) : 0;
+}
+
+/* ---------- przebieg ---------- */
+let state = 'form', finger = null, t0 = 0;
+const cues = $$('.w');
+function start() {
+  fill(); save(); state = 'glitter';
+  $('#form').style.display = 'none'; $('#intro').style.opacity = 1; $('#intro').style.display = '';
+  scroller.scrollTop = 0; scroller.classList.add('locked'); sm = 0; last = {};
+  cues.forEach(e => e.classList.remove('on')); $('#poster').style.opacity = 1; $('#final').classList.remove('on');
+  film.pause(); film.currentTime = 0;
+  // odblokowanie odtwarzania w geście użytkownika
+  film.play().then(() => { if (state === 'glitter') { film.pause(); film.currentTime = 0; } }).catch(() => {});
+  FX.reset(); micOn(); countdown(); measure();
+}
+function open() {
+  state = 'open'; t0 = performance.now(); FX.finish(); micOff(); $('#intro').style.opacity = 0;
+  setTimeout(() => { film.play().then(() => $('#poster').style.opacity = 0).catch(() => { $('#poster').src = AD.last; }); }, 250);
+}
+addEventListener('pointerdown', e => { if (state === 'glitter') { finger = [e.clientX, e.clientY]; FX.rub(...finger, 0, 0); } });
+addEventListener('pointermove', e => {
+  if (state !== 'glitter' || !finger) return;
+  const dx = e.clientX - finger[0], dy = e.clientY - finger[1], n = Math.ceil(Math.hypot(dx, dy) / 40) || 1;
+  for (let i = 1; i <= n; i++) FX.rub(finger[0] + dx * i / n, finger[1] + dy * i / n, dx / n, dy / n);
+  finger = [e.clientX, e.clientY];
+});
+addEventListener('pointerup', () => finger = null); addEventListener('pointercancel', () => finger = null);
+document.addEventListener('touchmove', e => { if (state === 'glitter' || (state === 'open' && scroller.classList.contains('locked'))) e.preventDefault(); }, {passive: false});
+let hold;
+$('#corner').addEventListener('pointerdown', () => hold = setTimeout(() => { state = 'form'; micOff(); film.pause(); form(); $('#form').style.display = ''; }, 2000));
+['pointerup', 'pointerleave', 'pointercancel'].forEach(n => $('#corner').addEventListener(n, () => clearTimeout(hold)));
+
+/* ---------- płynne przewijanie: wszystko liczone z jednej, wygładzonej pozycji ---------- */
+let items = [], sm = 0, vh = 1, planTop = 0, planH = 1, mapTop = 0;
+const absTop = el => { let y = 0; for (; el && el !== scroller; el = el.offsetParent) y += el.offsetTop; return y; };
+function measure() {
+  vh = scroller.clientHeight; let prev = null, k = 0;
+  items = $$('.r').map(el => { const top = absTop(el), sec = el.closest('section'); k = sec === prev ? k + 1 : 0; prev = sec; return {el, top, dir: el.matches('.plan p') ? 1 : 0, seen: -1}; });
+  planTop = absTop($('#plan')); planH = $('#plan').offsetHeight || 1; mapTop = absTop($('.map'));
+}
+addEventListener('resize', measure);
+const clamp = x => x < 0 ? 0 : x > 1 ? 1 : x, ease = x => 1 - Math.pow(1 - x, 3);
+function scrollFx(dt) {
+  const y = scroller.scrollTop, before = sm;
+  sm += (y - sm) * (1 - Math.exp(-dt * 14)); if (Math.abs(y - sm) < .3) sm = y;
+  const h = clamp(sm / vh);
+  $('#hero').style.transform = `translate3d(0,${-h * vh * .12}px,0) scale(${1 + h * .22})`;
+  $('#hero').style.opacity = 1 - ease(clamp((h - .12) / .8));
+  $('#back').style.transform = `translate3d(0,${-((sm * .045) % (vh * .07))}px,0) scale(1.16)`;
+  const names = $('.names'); names.style.transform = `translate3d(0,${sm * .45}px,0) scale(${1 - h * .08})`; names.style.opacity = 1 - clamp(h * 1.7);
+  $('.hint').style.visibility = sm > 20 ? 'hidden' : '';
+  for (const it of items) {
+    // pozycja elementu względem dołu ekranu -> postęp wejścia 0..1
+    const p = ease(clamp((sm + vh * .97 - it.top) / (vh * .24)));
+    if (Math.abs(p - it.seen) < .002) continue; it.seen = p;
+    const q = 1 - p;
+    it.el.style.opacity = p;
+    it.el.style.transform = it.dir ? `translate3d(${q * 60}px,0,0)` : `translate3d(0,${q * 56}px,0) scale(${.93 + .07 * p})`;
+  }
+  $('#plan').style.setProperty('--grow', clamp((sm + vh * .85 - planTop) / planH));
+  $('#route').style.strokeDashoffset = 1 - clamp((sm + vh * .9 - mapTop) / (vh * .45));
+  return (sm - before) / Math.max(dt, .001) * -.12;
+}
+let prev = performance.now(), sec = 0;
+function loop(now) {
+  const dt = Math.min(.05, (now - prev) / 1000); prev = now;
+  if (state === 'glitter') {
+    const b = breath(); if (b) FX.blow(b);
+    FX.draw(); if (FX.part > .52) open();
+  } else if (state === 'open') {
+    if (now - t0 < 2800) FX.draw(); else $('#glitter').style.opacity = 0;
+    // zapas: jeśli film nie ruszy (np. oszczędzanie energii), napisy i tak wchodzą
+    const t = film.currentTime > 0 ? film.currentTime : Math.max(0, (now - t0) / 1000 - 1.5);
+    for (const e of cues) if (!e.classList.contains('on') && t >= AD.cue[e.dataset.c]) { e.classList.add('on'); if (e.dataset.c === 'scroll') { scroller.classList.remove('locked'); measure(); } }
+    FX.dust(dt, now / 1000, scrollFx(dt));
+    if ((sec += dt) > .25) { sec = 0; countdown(); }
+  }
+  requestAnimationFrame(loop);
+}
+
+/* ---------- potwierdzenie (na pokaz, nic nie wysyła) ---------- */
+$$('#yn .btn').forEach(b => b.onclick = () => $$('#yn .btn').forEach(x => x.classList.toggle('sel', x === b)));
+$('#plus').onclick = () => $('#guests').textContent = guests = Math.min(9, guests + 1);
+$('#minus').onclick = () => $('#guests').textContent = guests = Math.max(1, guests - 1);
+$('#send').onclick = () => { document.activeElement.blur(); $('#final').classList.add('on'); FX.burst(); setTimeout(FX.burst, 650); };
+$('#closefinal').onclick = () => $('#final').classList.remove('on');
+
+/* ---------- start ---------- */
+form(); FX.dustInit(); requestAnimationFrame(loop);
+$('#intro').style.display = 'none';
+// film w całości w pamięci przed startem = zero przycięć
+fetch(AD.film).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => film.src = URL.createObjectURL(b)).catch(() => film.src = AD.film)
+  .finally(() => { $('#start').disabled = false; $('#start').textContent = 'Odpal zaproszenie'; });
+$('#start').onclick = start;
