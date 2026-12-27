@@ -126,10 +126,10 @@ function breath() { // dmuchnięcie = mocny, niski szum
 }
 
 /* ---------- przebieg ---------- */
-let state = 'form', finger = null, t0 = 0;
+let state = 'form', finger = null, t0 = 0, startedAt = 0;
 const cues = $$('.w');
 async function start() {
-  await document.fonts.load('70px GV', S.bride + S.groom).catch(() => {}); fill(); save(); state = 'glitter';
+  await document.fonts.load('70px GV', S.bride + S.groom).catch(() => {}); fill(); save(); state = 'glitter'; startedAt = performance.now();
   $('#form').style.display = 'none'; $('#intro').style.opacity = 1; $('#intro').style.display = '';
   scroller.scrollTop = 0; scroller.classList.add('locked'); sm = 0; last = {};
   cues.forEach(e => e.classList.remove('on')); $('#poster').style.opacity = 1; $('#final').classList.remove('on');
@@ -149,7 +149,7 @@ addEventListener('pointermove', e => {
   for (let i = 1; i <= n; i++) FX.rub(finger[0] + dx * i / n, finger[1] + dy * i / n, dx / n, dy / n);
   finger = [e.clientX, e.clientY];
 });
-addEventListener('click', e => { if (state === 'glitter' && S.mode === 'tap' && e.target.id !== 'corner' && e.target.id !== 'start') open(); });
+addEventListener('pointerup', e => { if (state === 'glitter' && S.mode === 'tap' && e.target.id !== 'corner' && e.target.id !== 'start' && performance.now() - startedAt > 400) open(); });
 addEventListener('pointerup', () => finger = null); addEventListener('pointercancel', () => finger = null);
 document.addEventListener('touchmove', e => { if (state === 'glitter' || (state === 'open' && scroller.classList.contains('locked'))) e.preventDefault(); }, {passive: false});
 let hold;
