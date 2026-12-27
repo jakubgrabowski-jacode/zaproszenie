@@ -1,10 +1,18 @@
-// Konfiguracja reklamy: nowa reklama = nowy film i ten blok. Formularz i silnik bez zmian.
-const AD = {
-  id: 'reklama1', title: 'Dane do reklamy 1', name: 'Ślub: kurtyna w winie', film: 'a/film60.mp4', first: 'a/first.jpg', last: 'a/last.jpg', back: 'a/k3.jpg',
-  // sekundy filmu, w których wchodzą napisy i odblokowuje się przewijanie
-  cue: { pre: .5, n1: 1.4, amp: 2.8, n2: 3.2, sub: 4.8, date: 5.5, venue: 6.2, scroll: 6.6 },
-  defaults: { bride: 'Zuzia', groom: 'Kacper', date: '2027-06-12', time: '15:00', venue: 0, plan: 0, rsvp: '2027-04-30', real: true, mode: 'tap' }
-};
+// Lista reklam: nowa reklama = nowy film i wpis tutaj. Formularz i silnik wspólne.
+// cue = sekundy filmu, w których wchodzą napisy i odblokowuje się przewijanie
+const ADS = [
+ { id: 'reklama1', theme: 'velvet', name: 'Reklama 1: ślub', film: 'a/film60.mp4', first: 'a/first.jpg', last: 'a/last.jpg', back: 'a/k3.jpg', color: '#14070a',
+   cue: { pre: .5, n1: 1.4, amp: 2.8, n2: 3.2, sub: 4.8, date: 5.5, venue: 6.2, scroll: 6.6 },
+   defaults: { bride: 'Zuzia', groom: 'Kacper', date: '2027-06-12', time: '15:00', venue: 0, plan: 0, rsvp: '2027-04-30', real: true, mode: 'tap' } },
+ { id: 'reklama2', theme: 'stars', name: 'Reklama 2: ślub', film: 'a/g-film.mp4', first: 'a/g-first.jpg', last: 'a/g-last.jpg', back: 'a/g-bg.jpg', color: '#05060c',
+   cue: { pre: .5, n1: .9, n2: 1.6, date: 2.6, scroll: 5.6, cone: 6.4 },
+   defaults: { bride: 'Julia', groom: 'Michał', date: '2027-08-28', time: '16:00', venue: 9, plan: 0, rsvp: '2027-07-15', real: true, mode: 'tap' } },
+ { id: 'reklama3', theme: 'garden', name: 'Reklama 3: ślub', film: 'a/o-film.mp4', first: 'a/o-first.jpg', last: 'a/o-last.jpg', back: 'a/o-bg.jpg', color: '#3d0308',
+   cue: { card: 4.6, fly: 6.3, pre: 7.1, sub: 7.6, n1: 7.9, scroll: 8.4 },
+   defaults: { bride: 'Ola', groom: 'Mateusz', date: '2027-05-22', time: '15:00', venue: 2, plan: 2, rsvp: '2027-04-10', real: true, mode: 'tap' } }
+];
+let adId; try { adId = localStorage.getItem('inviva-ad'); } catch (e) {}
+const AD = ADS.find(a => a.id === adId) || ADS[0];
 const BRIDES = ['Zuzia','Julia','Wiktoria','Natalia','Ola','Oliwia','Weronika','Martyna','Karolina','Paulina','Kasia','Magda','Ania','Monika','Asia','Alicja','Maja','Gabrysia','Dominika','Klaudia'];
 const GROOMS = ['Kacper','Jakub','Mateusz','Michał','Szymon','Bartek','Kamil','Piotr','Dawid','Filip','Paweł','Adrian','Patryk','Maciek','Tomek','Krzysiek','Dominik','Wojtek','Damian','Marcin'];
 // [nazwa, miejscowość, województwo, źródło]

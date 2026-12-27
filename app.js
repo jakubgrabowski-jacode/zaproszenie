@@ -25,7 +25,7 @@ const FIELDS = [
 ];
 const save = () => localStorage.setItem(KEY, JSON.stringify({S, L}));
 function form() {
-  $('#f-title').textContent = AD.title; $('#f-real').checked = S.real;
+  $('#f-title').textContent = 'Dane do: ' + AD.name; $('#f-real').checked = S.real;
   $('#fields').innerHTML = '';
   for (const [k, label, type, roll] of FIELDS) {
     const row = document.createElement('div'); row.className = 'f' + (L[k] ? ' locked' : '');
@@ -49,15 +49,15 @@ $('#f-real').onchange = e => { S.real = e.target.checked; S.venue = 0; L.venue =
 
 /* ---------- imiona pisane na żywo (canvas, z zapasem na zawijasy) ---------- */
 let pens = [];
-function prepName(cv, text) {
+function prepName(cv, text, base = 70, color = '#fff6ee', shadow = 'rgba(0,0,0,.85)') {
   const dpr = Math.min(devicePixelRatio || 1, 3), max = Math.min(innerWidth, 430) - 16, m = cv.getContext('2d');
-  let size = 70; const font = () => `400 ${size}px GV, cursive`;
+  let size = base; const font = () => `400 ${size}px GV, cursive`;
   m.font = font(); let t = m.measureText(text);
   while (t.actualBoundingBoxLeft + t.actualBoundingBoxRight + 56 > max && size > 34) { size -= 2; m.font = font(); t = m.measureText(text); }
   const pad = 28, w = Math.ceil(t.actualBoundingBoxLeft + t.actualBoundingBoxRight) + pad * 2, h = Math.ceil(size * 1.5);
   cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + 'px'; cv.style.height = h + 'px';
   const src = document.createElement('canvas'); src.width = cv.width; src.height = cv.height;
-  const x = src.getContext('2d'); x.scale(dpr, dpr); x.font = font(); x.fillStyle = '#fff6ee'; x.shadowColor = 'rgba(0,0,0,.85)'; x.shadowBlur = 12 * dpr;
+  const x = src.getContext('2d'); x.scale(dpr, dpr); x.font = font(); x.fillStyle = color; x.shadowColor = shadow; x.shadowBlur = 12 * dpr;
   x.fillText(text, pad + t.actualBoundingBoxLeft, size * 1.04);
   m.setTransform(1, 0, 0, 1, 0, 0); m.clearRect(0, 0, cv.width, cv.height);
   return {cv, src, dpr, w, h, pad, size, start: 0, dur: .55 + text.length * .13};
@@ -84,10 +84,7 @@ let target, guests = 2;
 function fill() {
   const v = venues()[S.venue] || venues()[0], d = new Date(S.date + 'T' + S.time), y = d.getFullYear(), m = d.getMonth(), day = d.getDate();
   target = d;
-  pens = [prepName($('#o-bride'), S.bride), prepName($('#o-groom'), S.groom)];
-  $('#o-ini').textContent = S.bride[0] + ' · ' + S.groom[0];
-  $('#o-date').textContent = pl(S.date).replace(/\./g, ' · ');
-  $('#o-venue1').textContent = v[0] + ', ' + v[1];
+  pens = THEME.fill(v, d);
   $('#o-venue2').textContent = v[0]; $('#o-town').textContent = v[1] + ', woj. ' + v[2];
   $('#o-month').textContent = MIESIACE[m] + ' ' + y;
   const offset = (new Date(y, m, 1).getDay() + 6) % 7, len = new Date(y, m + 1, 0).getDate();
@@ -127,31 +124,32 @@ function breath() { // dmuchnięcie = mocny, niski szum
 
 /* ---------- przebieg ---------- */
 let state = 'form', finger = null, t0 = 0, startedAt = 0;
-const cues = $$('.w');
+let cues = [];
 async function start() {
   if (state !== 'form') return;
   state = 'starting'; pin();
-  await document.fonts.load('70px GV', S.bride + S.groom).catch(() => {}); fill(); save(); state = 'glitter'; startedAt = performance.now();
-  $('#form').style.display = 'none'; $('#intro').style.opacity = 1; $('#intro').style.display = '';
+  await Promise.all([document.fonts.load('70px GV', S.bride + S.groom), document.fonts.load('40px PO', (S.bride + S.groom).toUpperCase())]).catch(() => {});
+  fill(); save(); state = 'glitter'; startedAt = performance.now();
+  $('#form').style.display = 'none';
   scroller.scrollTop = 0; scroller.classList.add('locked'); sm = 0; last = {};
   cues.forEach(e => e.classList.remove('on')); $('#poster').style.opacity = 1; $('#final').classList.remove('on');
   film.pause(); film.currentTime = 0;
   // odblokowanie odtwarzania w geście użytkownika
   film.play().then(() => { if (state === 'glitter') { film.pause(); film.currentTime = 0; } }).catch(() => {});
-  $('#intro').className = S.mode; FX.reset(); if (S.mode === 'blow') micOn(); countdown(); measure();
+  THEME.start(); countdown(); measure();
 }
+const playFilm = delay => setTimeout(() => { film.play().then(() => $('#poster').style.opacity = 0).catch(() => { $('#poster').src = AD.last; }); }, delay);
 function open() {
-  state = 'open'; t0 = performance.now(); if (S.mode === 'tap') FX.dissolve(); else FX.finish(); micOff(); $('#intro').style.opacity = 0;
-  setTimeout(() => { film.play().then(() => $('#poster').style.opacity = 0).catch(() => { $('#poster').src = AD.last; }); }, S.mode === 'tap' ? 1400 : 250);
+  state = 'open'; t0 = performance.now(); micOff(); THEME.open();
 }
-addEventListener('pointerdown', e => { if (state === 'glitter' && e.target.id !== 'corner') { if (S.mode === 'tap') return; finger = [e.clientX, e.clientY]; FX.rub(...finger, 0, 0); } });
+addEventListener('pointerdown', e => { if (state === 'glitter' && e.target.id !== 'corner') { if (S.mode === 'tap' || AD.theme !== 'velvet') return; finger = [e.clientX, e.clientY]; FX.rub(...finger, 0, 0); } });
 addEventListener('pointermove', e => {
   if (state !== 'glitter' || !finger) return;
   const dx = e.clientX - finger[0], dy = e.clientY - finger[1], n = Math.ceil(Math.hypot(dx, dy) / 40) || 1;
   for (let i = 1; i <= n; i++) FX.rub(finger[0] + dx * i / n, finger[1] + dy * i / n, dx / n, dy / n);
   finger = [e.clientX, e.clientY];
 });
-addEventListener('pointerup', e => { if (state === 'glitter' && S.mode === 'tap' && e.target.id !== 'corner' && e.target.id !== 'start' && performance.now() - startedAt > 400) open(); });
+addEventListener('pointerup', e => { if (state === 'glitter' && (S.mode === 'tap' || AD.theme !== 'velvet') && e.target.id !== 'corner' && e.target.id !== 'start' && performance.now() - startedAt > 400) open(); });
 addEventListener('pointerup', () => finger = null); addEventListener('pointercancel', () => finger = null);
 document.addEventListener('touchmove', e => { if (state === 'glitter' || (state === 'open' && scroller.classList.contains('locked'))) e.preventDefault(); }, {passive: false});
 let hold;
@@ -187,19 +185,19 @@ function scrollFx(dt) {
   }
   $('#plan').style.setProperty('--grow', clamp((sm + vh * .85 - planTop) / planH));
   $('#route').style.strokeDashoffset = 1 - clamp((sm + vh * .9 - mapTop) / (vh * .45));
+  THEME.scroll(sm, vh);
   return (sm - before) / Math.max(dt, .001) * -.12;
 }
 let prev = performance.now(), sec = 0;
 function loop(now) {
   const dt = Math.min(.05, (now - prev) / 1000); prev = now;
   if (state === 'glitter') {
-    const b = breath(); if (b) FX.blow(b);
-    FX.draw(); if (FX.part > .52) open();
+    THEME.cover(dt, now);
   } else if (state === 'open') {
-    if (now - t0 < 7000) FX.draw(); else $('#glitter').style.opacity = 0;
-    // zapas: jeśli film nie ruszy (np. oszczędzanie energii), napisy i tak wchodzą
-    const t = film.currentTime > 0 ? film.currentTime : Math.max(0, (now - t0) / 1000 - 2.5);
-    for (const e of cues) if (!e.classList.contains('on') && t >= AD.cue[e.dataset.c]) { e.classList.add('on'); if (e.dataset.c === 'n1') pens[0].start = now; if (e.dataset.c === 'n2') pens[1].start = now; if (e.dataset.c === 'scroll') { scroller.classList.remove('locked'); measure(); } }
+    THEME.run(dt, now, (now - t0) / 1000);
+    // zapas: jeśli film nie ruszy (np. oszczędzanie energii), napisy i tak wchodzą; po końcu filmu wchodzą wszystkie
+    const t = film.ended || now - t0 > (THEME.lead + 13) * 1000 ? 99 : film.currentTime > 0 ? film.currentTime : Math.max(0, (now - t0) / 1000 - THEME.lead - 1);
+    for (const e of cues) if (!e.classList.contains('on') && t >= AD.cue[e.dataset.c]) { e.classList.add('on'); const c = e.dataset.c; for (const p of pens) if (p.cue === c) p.start = now; if (c === 'scroll') { scroller.classList.remove('locked'); measure(); } }
     for (const p of pens) drawPen(p, now);
     FX.dust(dt, now / 1000, scrollFx(dt));
     if ((sec += dt) > .25) { sec = 0; countdown(); }
@@ -219,13 +217,24 @@ const pin = () => { if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
 addEventListener('scroll', pin, {passive: true});
 addEventListener('focusout', () => setTimeout(pin, 60));
 addEventListener('pageshow', pin);
+// powrót do aplikacji w trakcie filmu: wznów odtwarzanie
+document.addEventListener('visibilitychange', () => { if (!document.hidden && state === 'open' && film.paused && !film.ended && film.currentTime > 0) film.play().catch(() => {}); });
 if (window.visualViewport) visualViewport.addEventListener('resize', () => setTimeout(pin, 60));
 
 /* ---------- start ---------- */
-$('#f-ad').add(new Option(AD.name, AD.id));
+for (const a of ADS) $('#f-ad').add(new Option(a.name, a.id));
+$('#f-ad').value = AD.id;
+// zmiana reklamy = czyste przeładowanie, nic nie zostaje po poprzedniej
+$('#f-ad').onchange = e => { save(); try { localStorage.setItem('inviva-ad', e.target.value); } catch (x) {} location.reload(); };
+$$('[data-t]').forEach(e => { if (e.dataset.t !== AD.theme) e.remove(); });
+cues = $$('.w');
+document.body.classList.add('t-' + AD.theme);
+$('meta[name="theme-color"]').content = AD.color;
+$('#back').style.backgroundImage = `url(${AD.back})`; $('#poster').src = AD.first;
+if (AD.theme === 'stars') { const o = $('#f-mode').options; o[0].text = 'Jedno dotknięcie'; o[1].text = 'Dmuchnięcie albo dotknięcie'; }
+if (AD.theme === 'garden') { $('#f-mode').closest('.f').style.display = 'none'; S.mode = 'tap'; }
 $('#f-mode').value = S.mode; $('#f-mode').onchange = e => { S.mode = e.target.value; save(); };
-form(); FX.dustInit(); requestAnimationFrame(loop);
-$('#intro').style.display = 'none';
+form(); FX.dustInit(AD.theme === 'garden'); THEME.init(); requestAnimationFrame(loop);
 // film w całości w pamięci przed startem = zero przycięć
 fetch(AD.film).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => film.src = URL.createObjectURL(b)).catch(() => film.src = AD.film)
   .finally(() => { $('#start').disabled = false; $('#start').textContent = 'Odpal zaproszenie'; });

@@ -68,11 +68,13 @@ const FX = (() => {
   let motes = [], conf = [], dw, dh;
   const dot = document.createElement('canvas'); dot.width = dot.height = 32;
   { const x = dot.getContext('2d'), g = x.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, '#fff6e4'); g.addColorStop(.25, 'rgba(243,217,168,.8)'); g.addColorStop(1, 'rgba(243,217,168,0)'); x.fillStyle = g; x.fillRect(0, 0, 32, 32); }
-  function dustInit() { dw = dc.clientWidth; dh = dc.clientHeight; dc.width = dw * 2; dc.height = dh * 2; d.setTransform(2, 0, 0, 2, 0, 0); kc.width = dw * 2; kc.height = dh * 2; k.setTransform(2, 0, 0, 2, 0, 0); motes = Array.from({length: 46}, () => ({x: Math.random() * dw, y: Math.random() * dh, s: 2 + Math.random() * 6, v: 4 + Math.random() * 14, p: Math.random() * 7})); }
+  let petals = false;
+  function dustInit(p) { petals = p;
+    if (p) { dot.width = dot.height = 32; const x = dot.getContext('2d'); x.fillStyle = 'rgba(255,238,234,.95)'; x.shadowColor = 'rgba(120,70,60,.35)'; x.shadowBlur = 4; x.beginPath(); x.ellipse(16, 16, 13, 8, .7, 0, 7); x.fill(); } dw = dc.clientWidth; dh = dc.clientHeight; dc.width = dw * 2; dc.height = dh * 2; d.setTransform(2, 0, 0, 2, 0, 0); kc.width = dw * 2; kc.height = dh * 2; k.setTransform(2, 0, 0, 2, 0, 0); motes = Array.from({length: 46}, () => ({x: Math.random() * dw, y: Math.random() * dh, s: (petals ? 7 : 2) + Math.random() * (petals ? 9 : 6), v: 4 + Math.random() * 14, p: Math.random() * 7})); }
   function burst() { for (let i = 0; i < 260; i++) conf.push({x: dw / 2, y: dh * .42, vx: (Math.random() - .5) * 700, vy: -Math.random() * 640 - 60, s: 3 + Math.random() * 7, r: Math.random() * 7, c: ['#f3d9a8','#e8b96a','#fff2d8','#c98f3e','#c81f3b'][i % 5], l: 0}); }
   function dust(dt, t, boost) {
     d.clearRect(0, 0, dw, dh);
-    for (const m of motes) { m.y += (m.v + boost * m.s * .5) * dt; if (m.y > dh + 8) m.y = -8; if (m.y < -8) m.y = dh + 8; d.globalAlpha = .2 + .55 * Math.max(0, Math.sin(t * 1.3 + m.p)); d.drawImage(dot, m.x + Math.sin(t * .5 + m.p) * 12, m.y, m.s, m.s); }
+    for (const m of motes) { m.y += (m.v + boost * m.s * .5) * dt; if (m.y > dh + 8) m.y = -8; if (m.y < -8) m.y = dh + 8; d.globalAlpha = .2 + .55 * Math.max(0, Math.sin(t * 1.3 + m.p)); if (petals) { d.globalAlpha = .75; d.save(); d.translate(m.x + Math.sin(t * .7 + m.p) * 26, m.y); d.rotate(t * .8 + m.p); d.scale(1, .45 + .55 * Math.abs(Math.sin(t + m.p))); d.drawImage(dot, -m.s / 2, -m.s / 2, m.s, m.s); d.restore(); } else d.drawImage(dot, m.x + Math.sin(t * .5 + m.p) * 12, m.y, m.s, m.s); }
     d.globalAlpha = 1;
     k.clearRect(0, 0, dw, dh);
     conf = conf.filter(c => c.l < 4 && c.y < dh + 20);
