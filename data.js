@@ -8,7 +8,7 @@ const ADS = [
    cue: { pre: .8, n1: 1.4, n2: 2.3, date: 3.4, scroll: 7, cone: 8 },
    defaults: { bride: 'Julia', groom: 'Michał', date: '2027-08-28', time: '16:00', venue: 9, plan: 0, rsvp: '2027-07-15', real: true, mode: 'tap' } },
  { id: 'reklama3', theme: 'garden', name: 'Reklama 3: ślub', film: 'a/o-film.mp4', first: 'a/o-first.jpg', last: 'a/o-last.jpg', back: 'a/o-bg.jpg', color: '#3d0308',
-   cue: { card: 6, pre: 10.6, n1: 11.2, sub: 12.4, scroll: 12.6 },
+   cue: { card: 7.4, pre: 13, n1: 13.8, amp: 15, n2: 15.4, scroll: 16.4 },
    defaults: { bride: 'Ola', groom: 'Mateusz', date: '2027-05-22', time: '15:00', venue: 2, plan: 2, rsvp: '2027-04-10', real: true, mode: 'tap' } },
  { id: 'reklama4', theme: 'env', skin: 'gift', type: 'party', name: 'Reklama 4: urodziny', film: 'a/u-film.mp4', first: 'a/u-first.jpg', last: 'a/u-last.jpg', back: '', color: '#171032',
    cue: { pre: 5.6, n1: 6.3, sub: 7.4, flame: 7.8, date: 8.4, venue: 8.8, scroll: 9.4 },
@@ -68,7 +68,8 @@ const VENUES = [
  ['Pałac Śliwice','Śliwice','kujawsko-pomorskie',S1],
  ['Pałac Manowce','Trzebieradz','zachodniopomorskie',S4]
 ];
-const FAKE = [['Dwór pod Lipami','Żukowo','pomorskie'],['Pałac nad Stawem','Lipnik','mazowieckie'],['Folwark Różany','Brzozowo','wielkopolskie'],['Dworek Jaśminowy','Sosnowiec Dolny','małopolskie']];
+// lokale zmyślone, miejscowości prawdziwe
+const FAKE = [['Dwór pod Lipami','Żukowo','pomorskie'],['Pałac nad Stawem','Konstancin-Jeziorna','mazowieckie'],['Folwark Różany','Kórnik','wielkopolskie'],['Dworek Jaśminowy','Niepołomice','małopolskie'],['Willa Bursztyn','Sopot','pomorskie'],['Pałac Magnolia','Trzebnica','dolnośląskie'],['Stodoła Lawendowa','Łańcut','podkarpackie'],['Dwór Wierzbowy','Nałęczów','lubelskie'],['Oranżeria Biała Róża','Pszczyna','śląskie'],['Zajazd pod Dębem','Łowicz','łódzkie'],['Rezydencja Słoneczna','Mikołajki','warmińsko-mazurskie'],['Folwark Srebrny Potok','Ciechocinek','kujawsko-pomorskie']];
 const PLANS = [
  [['15:00','Ceremonia'],['16:30','Życzenia i toast'],['17:00','Obiad'],['19:00','Pierwszy taniec'],['00:00','Oczepiny']],
  [['14:00','Ceremonia'],['15:30','Życzenia i toast'],['16:00','Obiad'],['18:00','Pierwszy taniec'],['22:00','Tort'],['00:00','Oczepiny']],
@@ -82,7 +83,7 @@ const PARTY_VENUES = [
  ['Club Fair Play','Warszawa','mazowieckie',PW1],['Skyfall Warsaw','Warszawa','mazowieckie',PW1],['Czarny Kot Klub','Wrocław','dolnośląskie',PW2],
  ['Czeski Film','Wrocław','dolnośląskie',PW2],['Stara Stolarnia','Długołęka','dolnośląskie',PW2],['Browar Prost','Wrocław','dolnośląskie',PW2]
 ];
-const PARTY_FAKE = [['Loft Pod Gwiazdami','Żukowo','pomorskie'],['Klub Kometa','Lipnik','mazowieckie'],['Ogród Świateł','Brzozowo','wielkopolskie']];
+const PARTY_FAKE = [['Loft Pod Gwiazdami','Sopot','pomorskie'],['Klub Kometa','Piaseczno','mazowieckie'],['Ogród Świateł','Kórnik','wielkopolskie'],['Klub Neonowa 7','Wrocław','dolnośląskie'],['Studio Pulsar','Kraków','małopolskie'],['Klub Orbita','Łódź','łódzkie'],['Hala Iskra','Gliwice','śląskie'],['Loft Magma','Lublin','lubelskie'],['Klub Fala','Gdynia','pomorskie'],['Piwnica Echo','Toruń','kujawsko-pomorskie']];
 const PARTY_PLANS = [
  [['18:00','Powitanie'],['19:00','Kolacja'],['20:30','Tort i życzenia'],['21:00','Parkiet']],
  [['20:00','Wejście'],['21:00','Toast'],['22:00','Tort'],['22:30','DJ i parkiet'],['02:00','Ostatni taniec']]

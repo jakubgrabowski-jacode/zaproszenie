@@ -12,8 +12,9 @@
 <link rel="apple-touch-icon" href="a/icon.png">
 <link rel="manifest" href="app.webmanifest">
 <title>inviva</title>
-<link rel="stylesheet" href="style.css?v=8">
-<link rel="stylesheet" href="env.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="env.css?v=9">
+<link rel="stylesheet" href="layouts.css?v=9">
 </head><body>
 <div id="stage">
   <div id="back"></div>
@@ -43,9 +44,9 @@
     </div>
     <div class="names on" data-t="garden">
       <svg class="orn w" data-c="pre" viewBox="0 0 160 26"><path d="M4 13C30 13 40 3 56 9S70 18 74 13M156 13C130 13 120 3 104 9S90 18 86 13"/><circle cx="75" cy="13" r="7"/><circle cx="85" cy="13" r="7"/></svg>
-      <p class="o-pre w" data-c="pre">Witamy<br>na naszym weselu</p>
-      <h1 class="o-names w wipe" data-c="n1"><canvas id="g1"></canvas></h1>
-      <p class="o-sub w" data-c="sub">Święto miłości</p>
+      <p class="o-pre w" data-c="pre">Zapraszamy<br>na nasze wesele</p>
+      <h1 class="o-names"><span class="w wipe" data-c="n1"><canvas id="g1"></canvas></span><span class="w amp" data-c="amp">&amp;</span><span class="w wipe" data-c="n2"><canvas id="g2"></canvas></span></h1>
+      
     </div>
     <div class="names en" data-t="env">
       <p class="e-pre w" data-c="pre" id="e-pre"></p>
@@ -136,6 +137,7 @@
 <div id="intro-s" class="cover" data-t="stars"><p class="g1"></p><p class="g2"></p></div>
 <div id="intro-o" class="cover" data-t="garden"><p class="o1">Sekret dla Ciebie</p><p class="o2">Dotknij, by zajrzeć<br>przez dziurkę od klucza</p></div>
 <canvas id="tapfx" data-t="env"></canvas>
+<div id="caps" data-t="env"></div>
 <div id="intro-e" class="cover" data-t="env"><p class="h1"></p><p class="h2"></p></div>
 <a id="sticky" class="btn reply" data-t="garden env">Odpowiedz na zaproszenie</a>
 <div id="intro" data-t="velvet">
@@ -147,17 +149,16 @@
 <canvas id="conf"></canvas>
 <div id="corner"></div>
 <div id="form">
-  <h4 id="f-title"></h4>
-  <div class="f one"><small>Wzór</small><select id="f-ad"></select></div>
-  <div class="f one"><small>Otwarcie</small><select id="f-mode"><option value="tap">Jeden klik, animacja leci sama</option><option value="blow">Dmuchanie i palec</option></select></div>
-  <div id="fields"></div>
-  <label class="sw"><input type="checkbox" id="f-real"> Prawdziwy lokal <small>(wyłącz do publikacji bez zgody lokalu)</small></label>
-  <button class="btn o" id="rollall">🎲 Losuj wszystko</button>
+  <h4>Wybierz reklamę</h4>
+  <select id="f-ad"></select>
   <button class="btn" id="start" disabled>Ładuję film…</button>
 </div>
-<script src="data.js?v=8"></script>
-<script src="fx.js?v=8"></script>
-<script src="env.js?v=8"></script>
-<script src="themes.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<div id="tint"></div><div id="tint2"></div>
+<script src="data.js?v=9"></script>
+<script src="fx.js?v=9"></script>
+<script src="tint.js?v=9"></script>
+<script src="layouts.js?v=9"></script>
+<script src="env.js?v=9"></script>
+<script src="themes.js?v=9"></script>
+<script src="app.js?v=9"></script>
 </body></html>

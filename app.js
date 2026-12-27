@@ -5,51 +5,27 @@ function fullHeight() {
 }
 fullHeight(); addEventListener('resize', fullHeight);
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const film = $('#film'), scroller = $('#scroll'), KEY = 'inviva-' + AD.id;
+const film = $('#film'), scroller = $('#scroll');
 const MIESIACE = ['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'];
 const rnd = a => a[Math.random() * a.length | 0];
 const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const pl = s => s.split('-').reverse().join('.');
 
-/* ---------- formularz (wspólny dla wszystkich reklam) ---------- */
-let S = {...AD.defaults}, L = {};
-try { const x = JSON.parse(localStorage.getItem(KEY)); if (x) { S = {...S, ...x.S}; L = x.L || {}; } } catch (e) {}
+/* ---------- dane: losowane od nowa przy każdym odpaleniu ---------- */
+let S = {};
 const PARTY = AD.type === 'party';
-const venues = () => PARTY ? (S.real ? PARTY_VENUES : PARTY_FAKE) : S.real ? VENUES : FAKE;
+const venues = () => PARTY ? PARTY_FAKE : FAKE;
 const plans = () => PARTY ? PARTY_PLANS : PLANS;
 const who = () => PARTY ? S.name : S.bride + ' & ' + S.groom;
 const saturdays = []; for (let d = new Date(2027, 4, 1); d < new Date(2027, 9, 1); d.setDate(d.getDate() + 1)) if (d.getDay() === 6) saturdays.push(iso(d));
 const before = (s, days) => { const d = new Date(s + 'T12:00'); d.setDate(d.getDate() - days); return iso(d); };
-const FIELDS = [
-  ...(PARTY ? [['name', 'Solenizantka / solenizant', 'text', () => rnd(BRIDES.concat(GROOMS))], ...(AD.skin === 'gift' ? [['age', 'Które urodziny', 'number', () => rnd([20, 25, 30, 40, 50])]] : [])]
-    : [['bride', 'Panna młoda', 'text', () => rnd(BRIDES)], ['groom', 'Pan młody', 'text', () => rnd(GROOMS)]]),
-  ['date', PARTY ? 'Data imprezy' : 'Data ślubu', 'date', () => rnd(saturdays)], ['time', PARTY ? 'Godzina imprezy' : 'Godzina ślubu', 'time', () => rnd(PARTY ? ['18:00','19:00','20:00'] : ['13:00','14:00','15:00','16:00','17:00'])],
-  ['venue', 'Lokal', 'venue', () => Math.random() * venues().length | 0], ['plan', 'Plan dnia', 'plan', () => Math.random() * plans().length | 0],
-  ['rsvp', 'Potwierdź do', 'date', () => before(S.date, rnd([30, 42, 45, 60]))]
-];
-const save = () => localStorage.setItem(KEY, JSON.stringify({S, L}));
-function form() {
-  $('#f-title').textContent = 'Dane do: ' + AD.name; $('#f-real').checked = S.real;
-  $('#fields').innerHTML = '';
-  for (const [k, label, type, roll] of FIELDS) {
-    const row = document.createElement('div'); row.className = 'f' + (L[k] ? ' locked' : '');
-    row.innerHTML = `<small>${label}</small>`;
-    let el;
-    if (type === 'venue' || type === 'plan') {
-      el = document.createElement('select');
-      (type === 'venue' ? venues().map(v => v[0] + ', ' + v[1]) : plans().map((p, i) => (PARTY ? ['kolacja i parkiet', 'klubowy'] : ['klasyczny', 'wczesny z tortem', 'plener'])[i])).forEach((n, i) => el.add(new Option(n, i)));
-    } else { el = document.createElement('input'); el.type = type; }
-    el.value = S[k];
-    el.onchange = () => { S[k] = type === 'venue' || type === 'plan' ? +el.value : el.value || S[k]; save(); };
-    const dice = document.createElement('button'), lock = document.createElement('button');
-    dice.className = 'dice'; dice.textContent = '🎲'; lock.className = 'lock'; lock.textContent = '🔒';
-    dice.onclick = () => { const old = S[k]; for (let i = 0; i < 9 && S[k] === old; i++) S[k] = roll(); el.value = S[k]; save(); };
-    lock.onclick = () => { L[k] = !L[k]; row.classList.toggle('locked', L[k]); save(); };
-    row.append(el, dice, lock); $('#fields').append(row);
-  }
+function roll() {
+  const old = S, other = (list, prev) => { let x; do x = rnd(list); while (x === prev); return x; };
+  const plan = Math.random() * plans().length | 0, date = other(saturdays, old.date);
+  S = {bride: other(BRIDES, old.bride), groom: other(GROOMS, old.groom), name: other(BRIDES.concat(GROOMS), old.name),
+    age: AD.skin === 'neon' ? 18 : other([20, 25, 30, 40, 50], old.age), date, plan, time: plans()[plan][0][0],
+    venue: other(venues().map((v, i) => i), old.venue), rsvp: before(date, rnd([30, 42, 45, 60])), mode: 'tap'};
 }
-$('#rollall').onclick = () => { for (const [k, , , roll] of FIELDS) if (!L[k]) S[k] = roll(); save(); form(); };
-$('#f-real').onchange = e => { S.real = e.target.checked; S.venue = 0; L.venue = false; save(); form(); };
 
 /* ---------- imiona pisane na żywo (canvas, z zapasem na zawijasy) ---------- */
 let pens = [];
@@ -131,9 +107,9 @@ let state = 'form', finger = null, t0 = 0, startedAt = 0;
 let cues = [];
 async function start() {
   if (state !== 'form') return;
-  state = 'starting'; pin();
+  state = 'starting'; pin(); roll();
   await Promise.all([document.fonts.load('70px GV', who() + (GEN[S.name] || '')), document.fonts.load('40px PO', who().toUpperCase()), THEME.ready && THEME.ready()]).catch(() => {});
-  fill(); save(); state = 'glitter'; startedAt = performance.now();
+  fill(); state = 'glitter'; startedAt = performance.now();
   $('#form').style.display = 'none';
   scroller.scrollTop = 0; scroller.classList.add('locked'); sm = 0; last = {};
   cues.forEach(e => e.classList.remove('on')); $('#poster').style.opacity = 1; $('#final').classList.remove('on');
@@ -157,7 +133,7 @@ addEventListener('pointerup', e => { if (state === 'glitter' && (S.mode === 'tap
 addEventListener('pointerup', () => finger = null); addEventListener('pointercancel', () => finger = null);
 document.addEventListener('touchmove', e => { if (state === 'glitter' || (state === 'open' && scroller.classList.contains('locked'))) e.preventDefault(); }, {passive: false});
 let hold;
-$('#corner').addEventListener('pointerdown', () => hold = setTimeout(() => { micOff(); save(); location.reload(); }, 2000));
+$('#corner').addEventListener('pointerdown', () => hold = setTimeout(() => { micOff(); location.reload(); }, 2000));
 ['pointerup', 'pointerleave', 'pointercancel'].forEach(n => $('#corner').addEventListener(n, () => clearTimeout(hold)));
 
 /* ---------- płynne przewijanie: wszystko liczone z jednej, wygładzonej pozycji ---------- */
@@ -200,12 +176,13 @@ function loop(now) {
   } else if (state === 'open') {
     THEME.run(dt, now, (now - t0) / 1000);
     // zapas: jeśli film nie ruszy (np. oszczędzanie energii), napisy i tak wchodzą; po końcu filmu wchodzą wszystkie
-    const t = film.ended || now - t0 > (THEME.lead + 13) * 1000 ? 99 : film.currentTime > 0 ? film.currentTime : Math.max(0, (now - t0) / 1000 - THEME.lead - 1);
+    const t = film.ended || now - t0 > (THEME.lead + (film.duration || 13) + 1.5) * 1000 ? 99 : film.currentTime > 0 ? film.currentTime : Math.max(0, (now - t0) / 1000 - THEME.lead - 1);
     for (const e of cues) if (!e.classList.contains('on') && t >= AD.cue[e.dataset.c]) { e.classList.add('on'); const c = e.dataset.c; for (const p of pens) if (p.cue === c) p.start = now; if (c === 'scroll') { scroller.classList.remove('locked'); measure(); } }
     for (const p of pens) drawPen(p, now);
     FX.dust(dt, now / 1000, scrollFx(dt));
     if ((sec += dt) > .25) { sec = 0; countdown(); }
   }
+  tint(now);
   requestAnimationFrame(loop);
 }
 
@@ -229,18 +206,53 @@ if (window.visualViewport) visualViewport.addEventListener('resize', () => setTi
 for (const a of ADS) $('#f-ad').add(new Option(a.name, a.id));
 $('#f-ad').value = AD.id;
 // zmiana reklamy = czyste przeładowanie, nic nie zostaje po poprzedniej
-$('#f-ad').onchange = e => { save(); try { localStorage.setItem('inviva-ad', e.target.value); } catch (x) {} location.reload(); };
+$('#f-ad').onchange = e => { try { localStorage.setItem('inviva-ad', e.target.value); } catch (x) {} location.reload(); };
 $$('[data-t]').forEach(e => { if (!e.dataset.t.split(' ').includes(AD.theme)) e.remove(); });
 cues = $$('.w');
 document.body.classList.add('t-' + AD.theme);
 $('meta[name="theme-color"]').content = AD.color;
 if (AD.back) $('#back').style.backgroundImage = `url(${AD.back})`;
 if (AD.type === 'party') $('#ics').download = 'impreza.ics'; $('#poster').src = AD.first;
-if (AD.theme === 'stars') { const o = $('#f-mode').options; o[0].text = 'Jedno dotknięcie'; o[1].text = 'Dmuchnięcie albo dotknięcie'; }
-if (AD.theme === 'garden' || AD.theme === 'env') { $('#f-mode').closest('.f').style.display = 'none'; S.mode = 'tap'; }
-$('#f-mode').value = S.mode; $('#f-mode').onchange = e => { S.mode = e.target.value; save(); };
-form(); FX.dustInit(AD.theme === 'garden'); THEME.init(); requestAnimationFrame(loop);
+roll();
+FX.dustInit(AD.theme === 'garden'); THEME.init(); requestAnimationFrame(loop);
 // film w całości w pamięci przed startem = zero przycięć
 fetch(AD.film).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => film.src = URL.createObjectURL(b)).catch(() => film.src = AD.film)
-  .finally(() => { $('#start').disabled = false; $('#start').textContent = 'Odpal zaproszenie'; });
+  .finally(() => {
+    $('#start').disabled = false; $('#start').textContent = 'Odpal zaproszenie';
+    // „Od nowa”: ta sama reklama rusza od razu, z nowymi danymi
+    let again; try { again = sessionStorage.getItem('inviva-again'); sessionStorage.removeItem('inviva-again'); } catch (e) {}
+    if (again) start();
+  });
 $('#start').onclick = start;
+// dyskretne przyciski na samym dole strony
+scroller.insertAdjacentHTML('beforeend', '<footer id="foot"><button id="f-back">‹ Wróć</button><button id="f-again">Od nowa ↻</button></footer>');
+$('#f-back').onclick = () => location.reload();
+$('#f-again').onclick = () => { try { sessionStorage.setItem('inviva-again', '1'); } catch (e) {} location.reload(); };
+
+/* ---------- góra ekranu (iOS 26): system rozmywa pas pod notchem i barwi go kolorem strony,
+   więc kolor strony i niewidocznego paska podąża za tym, co akurat jest u góry ---------- */
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
+let tintNow = [20, 7, 10], tintSet = '', tintAt = 0, tintFlip = false;
+function topColor(now) {
+  const T = TINT[AD.id];
+  if (state === 'form' || state === 'starting') return hex('#1b1417');
+  if ($('#final').classList.contains('on')) return hex(T.final);
+  if (state === 'glitter') return hex(T.start);
+  const since = (now - t0) / 1000, at = film.currentTime * 4, i = Math.min(T.film.length - 1, at | 0);
+  let c = mix(hex(T.film[i]), hex(T.film[Math.min(T.film.length - 1, i + 1)]), at % 1);
+  if (T.lead && since < T.lead[1]) c = mix(hex(T.start), hex(T.lead[0]), clamp(since / 1.5));
+  if (T.lead && since >= T.lead[1]) c = mix(hex(T.lead[0]), c, clamp((since - T.lead[1]) / 1.6));
+  return mix(c, hex(T.page), clamp((sm / vh - .15) / .55));
+}
+function tint(now) {
+  tintNow = mix(tintNow, topColor(now), .35);
+  const c = `rgb(${tintNow})`;
+  if (c === tintSet || now - tintAt < 80) return;
+  tintSet = c; tintAt = now; tintFlip = !tintFlip;
+  document.documentElement.style.backgroundColor = document.body.style.backgroundColor = c;
+  // podmiana dwóch pasków zmusza Safari do ponownego odczytu koloru
+  const a = $(tintFlip ? '#tint' : '#tint2'), b = $(tintFlip ? '#tint2' : '#tint');
+  a.style.backgroundColor = c; a.style.display = ''; b.style.display = 'none';
+  $('meta[name="theme-color"]').content = c;
+}

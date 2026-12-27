@@ -167,8 +167,8 @@ em{display:block;font:400 62px/1.1 GV,cursive;font-style:normal}
 #sticky.on{opacity:1;visibility:visible;transform:none}
 #card{display:flex;align-items:center;justify-content:center;top:10vh;overflow:visible}
 #card>div{flex-shrink:0;width:560px;padding:52px 30px 46px;text-align:center;background:linear-gradient(160deg,#fffcf4,#f3e5ca);color:#4a2a14;border-radius:8px;box-shadow:0 50px 90px rgba(30,15,0,.5),inset 0 0 0 14px #fffcf4,inset 0 0 0 17px #b8924f,inset 0 0 0 23px #fffcf4,inset 0 0 0 24px #cfae72;opacity:0;transform:scale(.14);transition:none;will-change:transform}
-#card>div.on{animation:card 5.4s linear forwards}
-@keyframes card{0%{opacity:0;transform:translateY(3vh) scale(.16);animation-timing-function:cubic-bezier(.2,.7,.3,1)}20%{opacity:1;transform:translateY(3vh) scale(.4);animation-timing-function:ease-in-out}58%{opacity:1;transform:translateY(7vh) scale(.5);animation-timing-function:cubic-bezier(.5,0,.8,.6)}80%{opacity:1;transform:translateY(26vh) scale(.78);animation-timing-function:cubic-bezier(.3,.3,.7,1)}100%{opacity:1;transform:translateY(105vh) scale(1.45)}}
+#card>div.on{animation:card 8s linear forwards}
+@keyframes card{0%{opacity:0;transform:translateY(3vh) scale(.16);animation-timing-function:cubic-bezier(.35,.3,.4,1)}28%{opacity:1;transform:translateY(3vh) scale(.42);animation-timing-function:ease-in-out}58%{opacity:1;transform:translateY(7vh) scale(.5);animation-timing-function:cubic-bezier(.5,0,.8,.6)}80%{opacity:1;transform:translateY(26vh) scale(.78);animation-timing-function:cubic-bezier(.3,.3,.7,1)}100%{opacity:1;transform:translateY(105vh) scale(1.45)}}
 #card small{display:block;font:600 44px/1.2 CG,serif;letter-spacing:6px;text-transform:uppercase}
 #card i{display:block;width:120px;height:2px;background:#b8924f;margin:22px auto}
 #card i.orn2{width:22px;height:22px;transform:rotate(45deg);background:none;border:2px solid #b8924f;margin:0 auto 24px}
@@ -191,5 +191,28 @@ em{display:block;font:400 62px/1.1 GV,cursive;font-style:normal}
 .ph img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
 .ph figcaption{position:absolute;left:0;right:0;bottom:0;padding:34px 0 10px;font:400 34px/1.2 GV,cursive;color:#fff8ee;background:linear-gradient(transparent,rgba(20,12,4,.72))}
 /* przez dziurkę widać bramę z bliska (bez pustego nieba), po kliknięciu kadr wraca na miejsce */
-.t-garden #film,.t-garden #poster{transform-origin:50% 90%;transition:transform 2.6s cubic-bezier(.6,0,.3,1),opacity .25s}
+.t-garden #film,.t-garden #poster{transform-origin:50% 90%;transition:transform 5.2s cubic-bezier(.45,.05,.55,.95),opacity .25s}
 .t-garden.closed #film,.t-garden.closed #poster{transform:scale(1.3);transition:none}
+
+/* góra ekranu: niewidoczny pasek, z którego Safari bierze kolor pod notchem (nic nie maluje) */
+#tint,#tint2{position:fixed;left:0;right:0;top:0;height:12px;z-index:2147483647;pointer-events:none;-webkit-background-clip:text;background-clip:text}
+#tint2{display:none}
+/* napisy poniżej pasa rozmycia iOS */
+:root{--cap:calc(env(safe-area-inset-top) + 56px)}
+.names,.t-garden .names{top:var(--cap)}
+#form{display:flex;flex-direction:column;justify-content:center;gap:14px;text-align:center}
+#form h4{font:500 30px CG,serif;margin:0}
+#form select{width:100%;background:#2a2024;color:#fff;border:1px solid #6b525a;border-radius:14px;padding:16px;font:18px -apple-system,system-ui,sans-serif;text-align:center;text-align-last:center;-webkit-appearance:none}
+#form .btn{margin:0}
+#foot{display:flex;justify-content:space-between;padding:6px 20px calc(env(safe-area-inset-bottom) + 14px);position:relative;z-index:3}
+#foot button{background:none;border:1px solid currentColor;color:inherit;border-radius:30px;padding:9px 18px;font:600 15px CG,serif;opacity:.45}
+.t-stars .names,.t-velvet .names{top:var(--cap)}
+.t-garden .o-names .amp{display:block;margin:-6px 0;opacity:0}
+.t-garden .o-names .amp.on{opacity:1}
+.t-garden .o-names span.wipe{display:block}
+.t-garden .o-pre{margin-top:0}
+.t-garden .names .orn{display:none}
+.t-garden .o-pre{font-size:17px}
+.t-garden .names .o-names{margin:0}
+.t-garden .o-names canvas{margin-top:-14px!important;margin-bottom:-16px!important}
+.t-garden .o-names .amp{font-size:20px}

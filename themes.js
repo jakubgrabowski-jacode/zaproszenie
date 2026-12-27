@@ -89,7 +89,7 @@ const THEME = (() => {
   const plate = new Image(); if (AD.theme === 'garden') plate.src = 'a/o-keyhole.webp';
   const PW = 1206, PH = 2622, KY = .335 * PH + 1.7 * 262;
   function drawGate(k) {
-    const e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, s = Math.pow(9, e);
+    const e = (1 - Math.cos(Math.PI * k)) / 2, s = Math.pow(9, e);
     const f = Math.max(gw / PW, gh / PH), ox = (gw - PW * f) / 2, oy = (gh - PH * f) / 2, ax = ox + PW / 2 * f, ay = oy + KY * f;
     gc.clearRect(0, 0, gw, gh);
     // scena za zamkiem w ciepłym półmroku, rozjaśnia się przy wejściu
@@ -100,14 +100,14 @@ const THEME = (() => {
     gc.drawImage(plate, ox, oy, PW * f, PH * f); gc.restore();
   }
   const garden = {
-    lead: 1.4,
+    lead: 3,
     ready: () => plate.decode().catch(() => {}),
     init() {
       plate.onload = () => { if (state === 'glitter') drawGate(0); };
       all('.reply').forEach(b => b.onclick = () => scroller.scrollTo({top: absTop(q('#s-rsvp')), behavior: 'smooth'}));
     },
     fill(v, d) {
-      const a = prepName(q('#g1'), S.bride + ' & ' + S.groom, 50, '#2f3b2c', 'rgba(255,248,236,1)'); a.cue = 'n1'; a.dur = 2;
+      const a = prepName(q('#g1'), S.bride, 48, '#2f3b2c', 'rgba(255,248,236,1)'), a2 = prepName(q('#g2'), S.groom, 48, '#2f3b2c', 'rgba(255,248,236,1)'); a.cue = 'n1'; a2.cue = 'n2';
       const n = q('#c-names'); n.textContent = S.bride + ' & ' + S.groom; let size = 82; n.style.fontSize = size + 'px';
       // szerokość karty jest stała, więc długie pary imion zmniejszamy
       while (n.offsetWidth > 490 && size > 40) n.style.fontSize = --size + 'px';
@@ -116,7 +116,7 @@ const THEME = (() => {
       q('#l-date').innerHTML = day[0].toUpperCase() + day.slice(1) + ',<br>' + d.toLocaleDateString('pl-PL', {day: 'numeric', month: 'long', year: 'numeric'});
       q('#l-venue').textContent = v[0] + ', ' + v[1];
       q('#l-sign').textContent = S.bride + ' & ' + S.groom;
-      return [a];
+      return [a, a2];
     },
     start() {
       zoom = -1; const g = q('#gate'); g.style.display = ''; [gc, gw, gh] = sizeCv(g, Math.min(devicePixelRatio || 1, 2)); drawGate(0);
@@ -124,8 +124,8 @@ const THEME = (() => {
       document.body.classList.add('closed');
     },
     cover() {},
-    open() { zoom = 0; q('#intro-o').style.opacity = 0; document.body.classList.remove('closed'); playFilm(1400); },
-    run(dt) { if (zoom < 0) return; zoom += dt / 2.7; if (zoom >= 1) { zoom = -1; q('#gate').style.display = 'none'; } else drawGate(zoom); },
+    open() { zoom = 0; q('#intro-o').style.opacity = 0; document.body.classList.remove('closed'); playFilm(3000); },
+    run(dt) { if (zoom < 0) return; zoom += dt / 5.2; if (zoom >= 1) { zoom = -1; q('#gate').style.display = 'none'; } else drawGate(zoom); },
     scroll(sm, vh) {
       q('#sticky').classList.toggle('on', sm > vh * 1.6 && sm + vh * .6 < absTop(q('#s-rsvp')));
     }
