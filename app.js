@@ -129,6 +129,8 @@ function breath() { // dmuchnięcie = mocny, niski szum
 let state = 'form', finger = null, t0 = 0, startedAt = 0;
 const cues = $$('.w');
 async function start() {
+  if (state !== 'form') return;
+  state = 'starting'; pin();
   await document.fonts.load('70px GV', S.bride + S.groom).catch(() => {}); fill(); save(); state = 'glitter'; startedAt = performance.now();
   $('#form').style.display = 'none'; $('#intro').style.opacity = 1; $('#intro').style.display = '';
   scroller.scrollTop = 0; scroller.classList.add('locked'); sm = 0; last = {};
@@ -140,7 +142,7 @@ async function start() {
 }
 function open() {
   state = 'open'; t0 = performance.now(); if (S.mode === 'tap') FX.dissolve(); else FX.finish(); micOff(); $('#intro').style.opacity = 0;
-  setTimeout(() => { film.play().then(() => $('#poster').style.opacity = 0).catch(() => { $('#poster').src = AD.last; }); }, S.mode === 'tap' ? 900 : 250);
+  setTimeout(() => { film.play().then(() => $('#poster').style.opacity = 0).catch(() => { $('#poster').src = AD.last; }); }, S.mode === 'tap' ? 1400 : 250);
 }
 addEventListener('pointerdown', e => { if (state === 'glitter' && e.target.id !== 'corner') { if (S.mode === 'tap') return; finger = [e.clientX, e.clientY]; FX.rub(...finger, 0, 0); } });
 addEventListener('pointermove', e => {
@@ -153,7 +155,7 @@ addEventListener('pointerup', e => { if (state === 'glitter' && S.mode === 'tap'
 addEventListener('pointerup', () => finger = null); addEventListener('pointercancel', () => finger = null);
 document.addEventListener('touchmove', e => { if (state === 'glitter' || (state === 'open' && scroller.classList.contains('locked'))) e.preventDefault(); }, {passive: false});
 let hold;
-$('#corner').addEventListener('pointerdown', () => hold = setTimeout(() => { state = 'form'; micOff(); film.pause(); form(); $('#form').style.display = ''; }, 2000));
+$('#corner').addEventListener('pointerdown', () => hold = setTimeout(() => { micOff(); save(); location.reload(); }, 2000));
 ['pointerup', 'pointerleave', 'pointercancel'].forEach(n => $('#corner').addEventListener(n, () => clearTimeout(hold)));
 
 /* ---------- płynne przewijanie: wszystko liczone z jednej, wygładzonej pozycji ---------- */
@@ -194,9 +196,9 @@ function loop(now) {
     const b = breath(); if (b) FX.blow(b);
     FX.draw(); if (FX.part > .52) open();
   } else if (state === 'open') {
-    if (now - t0 < 4800) FX.draw(); else $('#glitter').style.opacity = 0;
+    if (now - t0 < 7000) FX.draw(); else $('#glitter').style.opacity = 0;
     // zapas: jeśli film nie ruszy (np. oszczędzanie energii), napisy i tak wchodzą
-    const t = film.currentTime > 0 ? film.currentTime : Math.max(0, (now - t0) / 1000 - 2);
+    const t = film.currentTime > 0 ? film.currentTime : Math.max(0, (now - t0) / 1000 - 2.5);
     for (const e of cues) if (!e.classList.contains('on') && t >= AD.cue[e.dataset.c]) { e.classList.add('on'); if (e.dataset.c === 'n1') pens[0].start = now; if (e.dataset.c === 'n2') pens[1].start = now; if (e.dataset.c === 'scroll') { scroller.classList.remove('locked'); measure(); } }
     for (const p of pens) drawPen(p, now);
     FX.dust(dt, now / 1000, scrollFx(dt));
@@ -211,6 +213,13 @@ $('#plus').onclick = () => $('#guests').textContent = guests = Math.min(9, guest
 $('#minus').onclick = () => $('#guests').textContent = guests = Math.max(1, guests - 1);
 $('#send').onclick = () => { document.activeElement.blur(); $('#final').classList.add('on'); FX.burst(); setTimeout(FX.burst, 650); };
 $('#closefinal').onclick = () => $('#final').classList.remove('on');
+
+/* ---------- okno zawsze na miejscu ---------- */
+const pin = () => { if (window.scrollX || window.scrollY) window.scrollTo(0, 0); };
+addEventListener('scroll', pin, {passive: true});
+addEventListener('focusout', () => setTimeout(pin, 60));
+addEventListener('pageshow', pin);
+if (window.visualViewport) visualViewport.addEventListener('resize', () => setTimeout(pin, 60));
 
 /* ---------- start ---------- */
 $('#f-ad').add(new Option(AD.name, AD.id));

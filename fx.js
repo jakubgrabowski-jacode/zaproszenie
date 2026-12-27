@@ -7,9 +7,9 @@ const FX = (() => {
   const now = () => (performance.now() - t0) / 1000;
   const vs = `attribute vec2 p,v;attribute vec3 c;attribute float s,ph,r;uniform float t,dpr;uniform vec2 res;varying vec3 col;varying float a;
   void main(){float d=max(0.,t-r);float k=1.-exp(-2.2*d);
-  vec2 q=p+v*k/2.2+vec2(sin(t*1.6+ph*7.)*5.*k, 14.*d*d);
+  vec2 q=p+v*k/2.2+vec2(sin(t*1.6+ph*7.)*5.*k, 9.*d*d);
   float tw=sin(t*(1.+fract(ph)*2.5)+ph*20.);float gli=pow(max(tw,0.),22.);
-  col=c*(.85+.18*tw)+gli*.55;a=1.-smoothstep(.25,1.5,d);
+  col=c*(.85+.18*tw)+gli*.55;a=1.-smoothstep(.3,2.1,d);
   gl_Position=vec4(q.x/res.x*2.-1.,1.-q.y/res.y*2.,0.,1.);gl_PointSize=s*dpr*(1.+gli*.6);}`;
   const fs = `precision mediump float;varying vec3 col;varying float a;
   void main(){float m=1.-smoothstep(.3,.5,length(gl_PointCoord-.5));float al=m*a;if(al<.01)discard;gl_FragColor=vec4(min(col,1.)*al,al);}`;
@@ -55,8 +55,8 @@ const FX = (() => {
   function finish() { for (let i = 0; i < N; i++) if (rel[i] > 1e8) { const x = home[i * 2] - W / 2, y = home[i * 2 + 1] - H / 2; free(i, x * 1.6, y * .9 - 120, (1 - home[i * 2 + 1] / H) * .55 + Math.random() * .25); } cv.style.transition = 'opacity 1.1s'; cv.style.opacity = 0; }
   // otwarcie jednym kliknięciem: brokat rzednie równomiernie i osypuje się
   function dissolve() {
-    for (let i = 0; i < N; i++) if (rel[i] > 1e8) { const y = home[i * 2 + 1] / H; free(i, (Math.random() - .5) * 30, Math.random() * 45 - 10, Math.random() * 2.6 + (1 - y) * .3); }
-    cv.style.transition = 'opacity 2.3s cubic-bezier(.4,.1,.5,1)'; cv.style.opacity = 0;
+    for (let i = 0; i < N; i++) if (rel[i] > 1e8) { const y = home[i * 2 + 1] / H; free(i, (Math.random() - .5) * 30, Math.random() * 45 - 10, Math.random() * 3.9 + (1 - y) * .5); }
+    cv.style.transition = 'opacity 3.4s cubic-bezier(.4,.1,.5,1)'; cv.style.opacity = 0;
   }
   function draw() {
     if (dirty) { gl.bindBuffer(gl.ARRAY_BUFFER, buf.r); gl.bufferSubData(gl.ARRAY_BUFFER, 0, rel); gl.bindBuffer(gl.ARRAY_BUFFER, buf.v); gl.bufferSubData(gl.ARRAY_BUFFER, 0, vel); dirty = false; }
