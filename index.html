@@ -12,7 +12,8 @@
 <link rel="apple-touch-icon" href="a/icon.png">
 <link rel="manifest" href="app.webmanifest">
 <title>inviva</title>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="env.css?v=8">
 </head><body>
 <div id="stage">
   <div id="back"></div>
@@ -20,6 +21,7 @@
     <video id="film" muted playsinline webkit-playsinline preload="auto" disableremoteplayback></video>
     <img id="poster" alt="">
     <div id="veil"></div>
+    <canvas id="flames" data-t="env"></canvas>
     <div id="cone" class="w" data-c="cone" data-t="stars"></div>
   </div>
 </div>
@@ -45,6 +47,13 @@
       <h1 class="o-names w wipe" data-c="n1"><canvas id="g1"></canvas></h1>
       <p class="o-sub w" data-c="sub">Święto miłości</p>
     </div>
+    <div class="names en" data-t="env">
+      <p class="e-pre w" data-c="pre" id="e-pre"></p>
+      <h1 class="w wipe" data-c="n1"><canvas id="e-name"></canvas></h1>
+      <p class="e-sub w" data-c="sub" id="e-sub"></p>
+      <p class="e-date w" data-c="date" id="e-date"></p>
+      <p class="e-ven w" data-c="venue" id="e-venue"></p>
+    </div>
     <div class="hint w" data-c="scroll"><span>przewiń</span><i></i></div>
   </section>
   <section class="sec" id="s-love" data-t="garden">
@@ -67,6 +76,21 @@
     <p class="letter r">Miejsce przy stole już na Was czeka.</p>
     <p class="sign r" id="l-sign"></p>
   </section>
+  <section class="sec" id="s-invite" data-t="env">
+    <div class="garland r"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <h2 class="r" id="e-invite-h"></h2>
+    <p class="letter r" id="e-invite-p"></p>
+    <p class="sign r" id="e-sign"></p>
+    <div class="r art-wrap"><svg id="art" viewBox="0 0 340 190" aria-hidden="true">
+      <g class="bal"><path d="M46 70Q38 110 52 150M76 48Q84 100 66 150M294 70Q302 110 288 150M264 48Q256 100 274 150"/><ellipse cx="46" cy="50" rx="17" ry="21" fill="#e9857a"/><ellipse cx="76" cy="28" rx="17" ry="21" fill="#d8ab55"/><ellipse cx="294" cy="50" rx="17" ry="21" fill="#f0b7bd"/><ellipse cx="264" cy="28" rx="17" ry="21" fill="#e9857a"/></g>
+      <path class="cloth" d="M36 140H304L318 182Q286 174 262 182Q232 172 206 182Q170 172 134 182Q108 172 78 182Q54 174 22 182Z"/>
+      <path class="ln" pathLength="1" d="M36 140H304M122 140V112Q170 98 218 112V140M138 106V84Q170 74 202 84V106M150 78V62M170 75V57M190 78V62M122 122Q134 134 146 122T170 122T194 122T218 122"/>
+      <g class="fire"><circle cx="150" cy="57" r="3.5"/><circle cx="170" cy="52" r="3.5"/><circle cx="190" cy="57" r="3.5"/></g>
+      <path class="ln" pathLength="1" d="M66 140V126M58 112H74L71 126H61ZM96 140V126M88 112H104L101 126H91ZM244 140V126M236 112H252L249 126H239ZM274 140V126M266 112H282L279 126H269Z"/>
+    </svg></div>
+    <a class="btn r reply">Odpowiedz na zaproszenie</a>
+  </section>
+  <section class="sec" id="s-gallery" data-t="env"></section>
   <section class="sec" id="s-count">
     <h2 class="r">Widzimy się za</h2>
     <div class="cd r"><div><b id="cd-d">0</b><small>dni</small></div><div><b id="cd-h">00</b><small>godz.</small></div><div><b id="cd-m">00</b><small>min</small></div><div><b id="cd-s">00</b><small>sek.</small></div></div>
@@ -85,6 +109,11 @@
     <a class="btn r" id="go" target="_blank" rel="noopener">Prowadź do nas</a>
     <h2 class="r">Plan dnia</h2>
     <div class="plan" id="plan"></div>
+  </section>
+  <section class="sec" id="s-arch" data-t="env">
+    <p class="kicker r" id="e-day"></p>
+    <h2 class="r" id="e-long"></h2>
+    <p class="note r" id="e-week"></p>
   </section>
   <section class="sec" id="s-rsvp">
     <h2 class="r">Będziesz z nami?</h2>
@@ -106,7 +135,9 @@
 <div id="invite" data-t="stars"><canvas id="script"></canvas><p>na nasz ślub</p></div>
 <div id="intro-s" class="cover" data-t="stars"><p class="g1"></p><p class="g2"></p></div>
 <div id="intro-o" class="cover" data-t="garden"><p class="o1">Sekret dla Ciebie</p><p class="o2">Dotknij, by zajrzeć<br>przez dziurkę od klucza</p></div>
-<a id="sticky" class="btn reply" data-t="garden">Odpowiedz na zaproszenie</a>
+<canvas id="tapfx" data-t="env"></canvas>
+<div id="intro-e" class="cover" data-t="env"><p class="h1"></p><p class="h2"></p></div>
+<a id="sticky" class="btn reply" data-t="garden env">Odpowiedz na zaproszenie</a>
 <div id="intro" data-t="velvet">
   <p class="t1">Pod brokatem czeka zaproszenie<small id="o-ini"></small></p>
   <p class="t2 blow"><em>Dmuchnij</em>albo przetrzyj palcem</p>
@@ -124,8 +155,9 @@
   <button class="btn o" id="rollall">🎲 Losuj wszystko</button>
   <button class="btn" id="start" disabled>Ładuję film…</button>
 </div>
-<script src="data.js?v=7"></script>
-<script src="fx.js?v=7"></script>
-<script src="themes.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="data.js?v=8"></script>
+<script src="fx.js?v=8"></script>
+<script src="env.js?v=8"></script>
+<script src="themes.js?v=8"></script>
+<script src="app.js?v=8"></script>
 </body></html>

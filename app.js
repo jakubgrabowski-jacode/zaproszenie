@@ -14,13 +14,17 @@ const pl = s => s.split('-').reverse().join('.');
 /* ---------- formularz (wspólny dla wszystkich reklam) ---------- */
 let S = {...AD.defaults}, L = {};
 try { const x = JSON.parse(localStorage.getItem(KEY)); if (x) { S = {...S, ...x.S}; L = x.L || {}; } } catch (e) {}
-const venues = () => S.real ? VENUES : FAKE;
+const PARTY = AD.type === 'party';
+const venues = () => PARTY ? (S.real ? PARTY_VENUES : PARTY_FAKE) : S.real ? VENUES : FAKE;
+const plans = () => PARTY ? PARTY_PLANS : PLANS;
+const who = () => PARTY ? S.name : S.bride + ' & ' + S.groom;
 const saturdays = []; for (let d = new Date(2027, 4, 1); d < new Date(2027, 9, 1); d.setDate(d.getDate() + 1)) if (d.getDay() === 6) saturdays.push(iso(d));
 const before = (s, days) => { const d = new Date(s + 'T12:00'); d.setDate(d.getDate() - days); return iso(d); };
 const FIELDS = [
-  ['bride', 'Panna młoda', 'text', () => rnd(BRIDES)], ['groom', 'Pan młody', 'text', () => rnd(GROOMS)],
-  ['date', 'Data ślubu', 'date', () => rnd(saturdays)], ['time', 'Godzina ślubu', 'time', () => rnd(['13:00','14:00','15:00','16:00','17:00'])],
-  ['venue', 'Lokal', 'venue', () => Math.random() * venues().length | 0], ['plan', 'Plan dnia', 'plan', () => Math.random() * PLANS.length | 0],
+  ...(PARTY ? [['name', 'Solenizantka / solenizant', 'text', () => rnd(BRIDES.concat(GROOMS))], ...(AD.skin === 'gift' ? [['age', 'Które urodziny', 'number', () => rnd([20, 25, 30, 40, 50])]] : [])]
+    : [['bride', 'Panna młoda', 'text', () => rnd(BRIDES)], ['groom', 'Pan młody', 'text', () => rnd(GROOMS)]]),
+  ['date', PARTY ? 'Data imprezy' : 'Data ślubu', 'date', () => rnd(saturdays)], ['time', PARTY ? 'Godzina imprezy' : 'Godzina ślubu', 'time', () => rnd(PARTY ? ['18:00','19:00','20:00'] : ['13:00','14:00','15:00','16:00','17:00'])],
+  ['venue', 'Lokal', 'venue', () => Math.random() * venues().length | 0], ['plan', 'Plan dnia', 'plan', () => Math.random() * plans().length | 0],
   ['rsvp', 'Potwierdź do', 'date', () => before(S.date, rnd([30, 42, 45, 60]))]
 ];
 const save = () => localStorage.setItem(KEY, JSON.stringify({S, L}));
@@ -33,7 +37,7 @@ function form() {
     let el;
     if (type === 'venue' || type === 'plan') {
       el = document.createElement('select');
-      (type === 'venue' ? venues().map(v => v[0] + ', ' + v[1]) : PLANS.map((p, i) => ['klasyczny', 'wczesny z tortem', 'plener'][i])).forEach((n, i) => el.add(new Option(n, i)));
+      (type === 'venue' ? venues().map(v => v[0] + ', ' + v[1]) : plans().map((p, i) => (PARTY ? ['kolacja i parkiet', 'klubowy'] : ['klasyczny', 'wczesny z tortem', 'plener'])[i])).forEach((n, i) => el.add(new Option(n, i)));
     } else { el = document.createElement('input'); el.type = type; }
     el.value = S[k];
     el.onchange = () => { S[k] = type === 'venue' || type === 'plan' ? +el.value : el.value || S[k]; save(); };
@@ -90,11 +94,11 @@ function fill() {
   const offset = (new Date(y, m, 1).getDay() + 6) % 7, len = new Date(y, m + 1, 0).getDate();
   $('#cal').innerHTML = [...'PWŚCPSN'].map(c => `<i class="h">${c}</i>`).join('') + '<i></i>'.repeat(offset) + Array.from({length: len}, (_, i) => i + 1 === day ? `<i class="on"><b>${day}</b></i>` : `<i>${i + 1}</i>`).join('');
   $('#go').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(v[0] + ', ' + v[1]);
-  $('#plan').innerHTML = PLANS[S.plan].map(p => `<p class="r"><b>${p[0]}</b>${p[1]}</p>`).join('');
+  $('#plan').innerHTML = (plans()[S.plan] || plans()[0]).map(p => `<p class="r"><b>${p[0]}</b>${p[1]}${AD.theme === 'env' ? `<span>${DESC[p[1]] || ''}</span>` : ''}</p>`).join('');
   $('#o-rsvp').textContent = 'Daj znać do ' + pl(S.rsvp);
-  $('#o-final').textContent = S.bride + ' & ' + S.groom; $('#o-final2').textContent = pl(S.date).replace(/\./g, ' · ');
+  $('#o-final').textContent = who(); $('#o-final2').textContent = pl(S.date).replace(/\./g, ' · ');
   const stamp = S.date.replace(/-/g, '') + 'T' + S.time.replace(':', '') + '00';
-  $('#ics').href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(['BEGIN:VCALENDAR','VERSION:2.0','PRODID:inviva','BEGIN:VEVENT','UID:' + stamp + '@inviva','DTSTAMP:' + stamp,'DTSTART:' + stamp,'SUMMARY:Ślub ' + S.bride + ' i ' + S.groom,'LOCATION:' + v[0] + '\\, ' + v[1],'END:VEVENT','END:VCALENDAR'].join('\r\n'));
+  $('#ics').href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(['BEGIN:VCALENDAR','VERSION:2.0','PRODID:inviva','BEGIN:VEVENT','UID:' + stamp + '@inviva','DTSTAMP:' + stamp,'DTSTART:' + stamp,'SUMMARY:' + (PARTY ? (AD.skin === 'neon' ? '18-tka: ' : 'Urodziny: ') + S.name : 'Ślub ' + S.bride + ' i ' + S.groom),'LOCATION:' + v[0] + '\\, ' + v[1],'END:VEVENT','END:VCALENDAR'].join('\r\n'));
 }
 let last = {};
 function countdown() {
@@ -128,7 +132,7 @@ let cues = [];
 async function start() {
   if (state !== 'form') return;
   state = 'starting'; pin();
-  await Promise.all([document.fonts.load('70px GV', S.bride + S.groom), document.fonts.load('40px PO', (S.bride + S.groom).toUpperCase()), THEME.ready && THEME.ready()]).catch(() => {});
+  await Promise.all([document.fonts.load('70px GV', who() + (GEN[S.name] || '')), document.fonts.load('40px PO', who().toUpperCase()), THEME.ready && THEME.ready()]).catch(() => {});
   fill(); save(); state = 'glitter'; startedAt = performance.now();
   $('#form').style.display = 'none';
   scroller.scrollTop = 0; scroller.classList.add('locked'); sm = 0; last = {};
@@ -161,7 +165,7 @@ let items = [], sm = 0, vh = 1, planTop = 0, planH = 1, mapTop = 0;
 const absTop = el => { let y = 0; for (; el && el !== scroller; el = el.offsetParent) y += el.offsetTop; return y; };
 function measure() {
   vh = scroller.clientHeight; let prev = null, k = 0;
-  items = $$('.r').map(el => { const top = absTop(el), sec = el.closest('section'); k = sec === prev ? k + 1 : 0; prev = sec; return {el, top, dir: el.matches('.plan p') ? 1 : 0, seen: -1}; });
+  items = $$('.r').map(el => { const top = absTop(el), sec = el.closest('section'); k = sec === prev ? k + 1 : 0; prev = sec; return {el, top, dir: el.matches('.plan p') && AD.theme !== 'env' ? 1 : 0, seen: -1}; });
   planTop = absTop($('#plan')); planH = $('#plan').offsetHeight || 1; mapTop = absTop($('.map'));
 }
 addEventListener('resize', measure);
@@ -226,13 +230,14 @@ for (const a of ADS) $('#f-ad').add(new Option(a.name, a.id));
 $('#f-ad').value = AD.id;
 // zmiana reklamy = czyste przeładowanie, nic nie zostaje po poprzedniej
 $('#f-ad').onchange = e => { save(); try { localStorage.setItem('inviva-ad', e.target.value); } catch (x) {} location.reload(); };
-$$('[data-t]').forEach(e => { if (e.dataset.t !== AD.theme) e.remove(); });
+$$('[data-t]').forEach(e => { if (!e.dataset.t.split(' ').includes(AD.theme)) e.remove(); });
 cues = $$('.w');
 document.body.classList.add('t-' + AD.theme);
 $('meta[name="theme-color"]').content = AD.color;
-$('#back').style.backgroundImage = `url(${AD.back})`; $('#poster').src = AD.first;
+if (AD.back) $('#back').style.backgroundImage = `url(${AD.back})`;
+if (AD.type === 'party') $('#ics').download = 'impreza.ics'; $('#poster').src = AD.first;
 if (AD.theme === 'stars') { const o = $('#f-mode').options; o[0].text = 'Jedno dotknięcie'; o[1].text = 'Dmuchnięcie albo dotknięcie'; }
-if (AD.theme === 'garden') { $('#f-mode').closest('.f').style.display = 'none'; S.mode = 'tap'; }
+if (AD.theme === 'garden' || AD.theme === 'env') { $('#f-mode').closest('.f').style.display = 'none'; S.mode = 'tap'; }
 $('#f-mode').value = S.mode; $('#f-mode').onchange = e => { S.mode = e.target.value; save(); };
 form(); FX.dustInit(AD.theme === 'garden'); THEME.init(); requestAnimationFrame(loop);
 // film w całości w pamięci przed startem = zero przycięć

@@ -131,5 +131,5 @@ const THEME = (() => {
     }
   };
 
-  return {velvet, stars: starsT, garden}[AD.theme];
+  return {velvet, stars: starsT, garden, env: ENV}[AD.theme];
 })();
