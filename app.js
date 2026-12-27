@@ -1,3 +1,9 @@
+// iOS: w aplikacji z ekranu początkowego 100vh bywa krótsze o pasek statusu, więc bierzemy wysokość ekranu
+function fullHeight() {
+  if (navigator.standalone || matchMedia('(display-mode: standalone)').matches)
+    document.documentElement.style.setProperty('--H', (innerWidth > innerHeight ? screen.width : Math.max(screen.height, innerHeight)) + 'px');
+}
+fullHeight(); addEventListener('resize', fullHeight);
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const film = $('#film'), scroller = $('#scroll'), KEY = 'inviva-' + AD.id;
 const MIESIACE = ['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'];
@@ -41,12 +47,44 @@ function form() {
 $('#rollall').onclick = () => { for (const [k, , , roll] of FIELDS) if (!L[k]) S[k] = roll(); save(); form(); };
 $('#f-real').onchange = e => { S.real = e.target.checked; S.venue = 0; L.venue = false; save(); form(); };
 
+/* ---------- imiona pisane na żywo (canvas, z zapasem na zawijasy) ---------- */
+let pens = [];
+function prepName(cv, text) {
+  const dpr = Math.min(devicePixelRatio || 1, 3), max = Math.min(innerWidth, 430) - 16, m = cv.getContext('2d');
+  let size = 70; const font = () => `400 ${size}px GV, cursive`;
+  m.font = font(); let t = m.measureText(text);
+  while (t.actualBoundingBoxLeft + t.actualBoundingBoxRight + 56 > max && size > 34) { size -= 2; m.font = font(); t = m.measureText(text); }
+  const pad = 28, w = Math.ceil(t.actualBoundingBoxLeft + t.actualBoundingBoxRight) + pad * 2, h = Math.ceil(size * 1.5);
+  cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + 'px'; cv.style.height = h + 'px';
+  const src = document.createElement('canvas'); src.width = cv.width; src.height = cv.height;
+  const x = src.getContext('2d'); x.scale(dpr, dpr); x.font = font(); x.fillStyle = '#fff6ee'; x.shadowColor = 'rgba(0,0,0,.85)'; x.shadowBlur = 12 * dpr;
+  x.fillText(text, pad + t.actualBoundingBoxLeft, size * 1.04);
+  m.setTransform(1, 0, 0, 1, 0, 0); m.clearRect(0, 0, cv.width, cv.height);
+  return {cv, src, dpr, w, h, pad, size, start: 0, dur: .55 + text.length * .13};
+}
+function drawPen(p, now) {
+  if (!p.start) return;
+  const k = Math.min(1, (now - p.start) / 1000 / p.dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+  const c = p.cv.getContext('2d'), soft = 26, front = p.pad - 6 + e * (p.w - p.pad * 2 + soft + 22);
+  c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, p.cv.width, p.cv.height); c.drawImage(p.src, 0, 0);
+  c.scale(p.dpr, p.dpr);
+  if (k < 1) {
+    // maska pochylona jak pismo
+    const g = c.createLinearGradient(front - soft, p.h / 2, front, p.h / 2 + soft * .35);
+    g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.globalCompositeOperation = 'destination-in'; c.fillStyle = g; c.fillRect(0, 0, p.w, p.h);
+    const px = front - soft * .6, py = p.size * .78 + Math.sin(e * p.w * .11) * p.size * .2;
+    const r = c.createRadialGradient(px, py, 0, px, py, 13); r.addColorStop(0, 'rgba(255,248,230,.95)'); r.addColorStop(.3, 'rgba(255,214,160,.45)'); r.addColorStop(1, 'rgba(255,214,160,0)');
+    c.globalCompositeOperation = 'lighter'; c.fillStyle = r; c.fillRect(px - 13, py - 13, 26, 26);
+  } else p.start = 0;
+}
+
 /* ---------- treść zaproszenia ---------- */
 let target, guests = 2;
 function fill() {
   const v = venues()[S.venue] || venues()[0], d = new Date(S.date + 'T' + S.time), y = d.getFullYear(), m = d.getMonth(), day = d.getDate();
   target = d;
-  $('#o-bride').textContent = S.bride; $('#o-groom').textContent = S.groom;
+  pens = [prepName($('#o-bride'), S.bride), prepName($('#o-groom'), S.groom)];
   $('#o-ini').textContent = S.bride[0] + ' · ' + S.groom[0];
   $('#o-date').textContent = pl(S.date).replace(/\./g, ' · ');
   $('#o-venue1').textContent = v[0] + ', ' + v[1];
@@ -72,7 +110,7 @@ function countdown() {
 /* ---------- dmuchanie ---------- */
 let mic, analyser, actx, bins;
 async function micOn() {
-  if (!$('#f-mic').checked || !navigator.mediaDevices) return;
+  if (!navigator.mediaDevices) return;
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume();
     mic = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}});
@@ -90,27 +128,28 @@ function breath() { // dmuchnięcie = mocny, niski szum
 /* ---------- przebieg ---------- */
 let state = 'form', finger = null, t0 = 0;
 const cues = $$('.w');
-function start() {
-  fill(); save(); state = 'glitter';
+async function start() {
+  await document.fonts.load('70px GV', S.bride + S.groom).catch(() => {}); fill(); save(); state = 'glitter';
   $('#form').style.display = 'none'; $('#intro').style.opacity = 1; $('#intro').style.display = '';
   scroller.scrollTop = 0; scroller.classList.add('locked'); sm = 0; last = {};
   cues.forEach(e => e.classList.remove('on')); $('#poster').style.opacity = 1; $('#final').classList.remove('on');
   film.pause(); film.currentTime = 0;
   // odblokowanie odtwarzania w geście użytkownika
   film.play().then(() => { if (state === 'glitter') { film.pause(); film.currentTime = 0; } }).catch(() => {});
-  FX.reset(); micOn(); countdown(); measure();
+  $('#intro').className = S.mode; FX.reset(); if (S.mode === 'blow') micOn(); countdown(); measure();
 }
 function open() {
-  state = 'open'; t0 = performance.now(); FX.finish(); micOff(); $('#intro').style.opacity = 0;
-  setTimeout(() => { film.play().then(() => $('#poster').style.opacity = 0).catch(() => { $('#poster').src = AD.last; }); }, 250);
+  state = 'open'; t0 = performance.now(); if (S.mode === 'tap') FX.dissolve(); else FX.finish(); micOff(); $('#intro').style.opacity = 0;
+  setTimeout(() => { film.play().then(() => $('#poster').style.opacity = 0).catch(() => { $('#poster').src = AD.last; }); }, S.mode === 'tap' ? 900 : 250);
 }
-addEventListener('pointerdown', e => { if (state === 'glitter') { finger = [e.clientX, e.clientY]; FX.rub(...finger, 0, 0); } });
+addEventListener('pointerdown', e => { if (state === 'glitter' && e.target.id !== 'corner') { if (S.mode === 'tap') return; finger = [e.clientX, e.clientY]; FX.rub(...finger, 0, 0); } });
 addEventListener('pointermove', e => {
   if (state !== 'glitter' || !finger) return;
   const dx = e.clientX - finger[0], dy = e.clientY - finger[1], n = Math.ceil(Math.hypot(dx, dy) / 40) || 1;
   for (let i = 1; i <= n; i++) FX.rub(finger[0] + dx * i / n, finger[1] + dy * i / n, dx / n, dy / n);
   finger = [e.clientX, e.clientY];
 });
+addEventListener('click', e => { if (state === 'glitter' && S.mode === 'tap' && e.target.id !== 'corner' && e.target.id !== 'start') open(); });
 addEventListener('pointerup', () => finger = null); addEventListener('pointercancel', () => finger = null);
 document.addEventListener('touchmove', e => { if (state === 'glitter' || (state === 'open' && scroller.classList.contains('locked'))) e.preventDefault(); }, {passive: false});
 let hold;
@@ -155,10 +194,11 @@ function loop(now) {
     const b = breath(); if (b) FX.blow(b);
     FX.draw(); if (FX.part > .52) open();
   } else if (state === 'open') {
-    if (now - t0 < 2800) FX.draw(); else $('#glitter').style.opacity = 0;
+    if (now - t0 < 4800) FX.draw(); else $('#glitter').style.opacity = 0;
     // zapas: jeśli film nie ruszy (np. oszczędzanie energii), napisy i tak wchodzą
-    const t = film.currentTime > 0 ? film.currentTime : Math.max(0, (now - t0) / 1000 - 1.5);
-    for (const e of cues) if (!e.classList.contains('on') && t >= AD.cue[e.dataset.c]) { e.classList.add('on'); if (e.dataset.c === 'scroll') { scroller.classList.remove('locked'); measure(); } }
+    const t = film.currentTime > 0 ? film.currentTime : Math.max(0, (now - t0) / 1000 - 2);
+    for (const e of cues) if (!e.classList.contains('on') && t >= AD.cue[e.dataset.c]) { e.classList.add('on'); if (e.dataset.c === 'n1') pens[0].start = now; if (e.dataset.c === 'n2') pens[1].start = now; if (e.dataset.c === 'scroll') { scroller.classList.remove('locked'); measure(); } }
+    for (const p of pens) drawPen(p, now);
     FX.dust(dt, now / 1000, scrollFx(dt));
     if ((sec += dt) > .25) { sec = 0; countdown(); }
   }
@@ -173,6 +213,8 @@ $('#send').onclick = () => { document.activeElement.blur(); $('#final').classLis
 $('#closefinal').onclick = () => $('#final').classList.remove('on');
 
 /* ---------- start ---------- */
+$('#f-ad').add(new Option(AD.name, AD.id));
+$('#f-mode').value = S.mode; $('#f-mode').onchange = e => { S.mode = e.target.value; save(); };
 form(); FX.dustInit(); requestAnimationFrame(loop);
 $('#intro').style.display = 'none';
 // film w całości w pamięci przed startem = zero przycięć

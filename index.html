@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="a/icon.png">
 <link rel="manifest" href="app.webmanifest">
 <title>inviva</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head><body>
 <div id="stage">
   <div id="back"></div>
@@ -27,7 +27,7 @@
   <section id="s-hero">
     <div class="names">
       <p class="pre w" data-c="pre">Wraz z rodzicami</p>
-      <h1><span class="w wipe" data-c="n1" id="o-bride"></span><span class="w amp" data-c="amp">&amp;</span><span class="w wipe" data-c="n2" id="o-groom"></span></h1>
+      <h1><span class="w wipe" data-c="n1"><canvas id="o-bride"></canvas></span><span class="w amp" data-c="amp">&amp;</span><span class="w wipe" data-c="n2"><canvas id="o-groom"></canvas></span></h1>
       <p class="sub w" data-c="sub">zapraszają na swój ślub</p>
       <p class="date w" data-c="date" id="o-date"></p>
       <p class="ven w" data-c="venue" id="o-venue1"></p>
@@ -64,24 +64,26 @@
     <button class="btn r" id="send">Potwierdzam</button>
   </section>
 </main>
-<canvas id="glitter"></canvas>
 <canvas id="cover"></canvas>
+<canvas id="glitter"></canvas>
 <div id="intro">
   <p class="t1">Pod brokatem czeka zaproszenie<small id="o-ini"></small></p>
-  <p class="t2"><em>Dmuchnij</em>albo przetrzyj palcem</p>
+  <p class="t2 blow"><em>Dmuchnij</em>albo przetrzyj palcem</p>
+  <p class="t2 tap"><span id="openbtn">Otwórz zaproszenie</span></p>
 </div>
 <div id="final"><em>Do zobaczenia!</em><h3 id="o-final"></h3><p id="o-final2"></p><button id="closefinal" class="btn o">Wróć</button></div>
 <canvas id="conf"></canvas>
 <div id="corner"></div>
 <div id="form">
   <h4 id="f-title"></h4>
+  <div class="f one"><small>Wzór</small><select id="f-ad"></select></div>
+  <div class="f one"><small>Otwarcie</small><select id="f-mode"><option value="tap">Jeden klik, animacja leci sama</option><option value="blow">Dmuchanie i palec</option></select></div>
   <div id="fields"></div>
   <label class="sw"><input type="checkbox" id="f-real"> Prawdziwy lokal <small>(wyłącz do publikacji bez zgody lokalu)</small></label>
   <button class="btn o" id="rollall">🎲 Losuj wszystko</button>
   <button class="btn" id="start" disabled>Ładuję film…</button>
-  <label class="sw"><input type="checkbox" id="f-mic" checked> Dmuchanie (mikrofon)</label>
 </div>
-<script src="data.js"></script>
-<script src="fx.js"></script>
-<script src="app.js"></script>
+<script src="data.js?v=2"></script>
+<script src="fx.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body></html>

@@ -1,9 +1,9 @@
 // Konfiguracja reklamy: nowa reklama = nowy film i ten blok. Formularz i silnik bez zmian.
 const AD = {
-  id: 'reklama1', title: 'Dane do reklamy 1', film: 'a/film.mp4', first: 'a/first.jpg', last: 'a/last.jpg', back: 'a/k3.jpg',
+  id: 'reklama1', title: 'Dane do reklamy 1', name: 'Ślub: kurtyna w winie', film: 'a/film60.mp4', first: 'a/first.jpg', last: 'a/last.jpg', back: 'a/k3.jpg',
   // sekundy filmu, w których wchodzą napisy i odblokowuje się przewijanie
-  cue: { pre: .8, n1: 2.8, amp: 3.9, n2: 4.3, sub: 5.7, date: 6.4, venue: 7.0, scroll: 7.4 },
-  defaults: { bride: 'Zuzia', groom: 'Kacper', date: '2027-06-12', time: '15:00', venue: 0, plan: 0, rsvp: '2027-04-30', real: true }
+  cue: { pre: .5, n1: 1.4, amp: 2.8, n2: 3.2, sub: 4.8, date: 5.5, venue: 6.2, scroll: 6.6 },
+  defaults: { bride: 'Zuzia', groom: 'Kacper', date: '2027-06-12', time: '15:00', venue: 0, plan: 0, rsvp: '2027-04-30', real: true, mode: 'tap' }
 };
 const BRIDES = ['Zuzia','Julia','Wiktoria','Natalia','Ola','Oliwia','Weronika','Martyna','Karolina','Paulina','Kasia','Magda','Ania','Monika','Asia','Alicja','Maja','Gabrysia','Dominika','Klaudia'];
 const GROOMS = ['Kacper','Jakub','Mateusz','Michał','Szymon','Bartek','Kamil','Piotr','Dawid','Filip','Paweł','Adrian','Patryk','Maciek','Tomek','Krzysiek','Dominik','Wojtek','Damian','Marcin'];
