@@ -38,6 +38,7 @@ function prepName(cv, text, base = 70, color = '#fff6ee', shadow = 'rgba(0,0,0,.
   cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + 'px'; cv.style.height = h + 'px';
   const src = document.createElement('canvas'); src.width = cv.width; src.height = cv.height;
   const x = src.getContext('2d'); x.scale(dpr, dpr); x.font = font(); x.fillStyle = color; x.shadowColor = shadow; x.shadowBlur = 12 * dpr;
+  if (AD.skin === 'palace') { x.shadowBlur = 2 * dpr; x.shadowOffsetY = 2 * dpr; }
   x.fillText(text, pad + t.actualBoundingBoxLeft, size * 1.04);
   m.setTransform(1, 0, 0, 1, 0, 0); m.clearRect(0, 0, cv.width, cv.height);
   return {cv, src, dpr, w, h, pad, size, start: 0, dur: .55 + text.length * .13};
@@ -53,6 +54,7 @@ function drawPen(p, now) {
     const g = c.createLinearGradient(front - soft, p.h / 2, front, p.h / 2 + soft * .35);
     g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');
     c.globalCompositeOperation = 'destination-in'; c.fillStyle = g; c.fillRect(0, 0, p.w, p.h);
+    if (p.quiet) return;
     const px = front - soft * .6, py = p.size * .78 + Math.sin(e * p.w * .11) * p.size * .2;
     const r = c.createRadialGradient(px, py, 0, px, py, 13); r.addColorStop(0, 'rgba(255,248,230,.95)'); r.addColorStop(.3, 'rgba(255,214,160,.45)'); r.addColorStop(1, 'rgba(255,214,160,0)');
     c.globalCompositeOperation = 'lighter'; c.fillStyle = r; c.fillRect(px - 13, py - 13, 26, 26);
@@ -239,6 +241,7 @@ function topColor(now) {
   if (state === 'form' || state === 'starting') return hex('#1b1417');
   if ($('#final').classList.contains('on')) return hex(T.final);
   if (state === 'glitter') return hex(T.start);
+  if ($('#book.opened')) return hex('#503c6c');
   const since = (now - t0) / 1000, at = film.currentTime * 4, i = Math.min(T.film.length - 1, at | 0);
   let c = mix(hex(T.film[i]), hex(T.film[Math.min(T.film.length - 1, i + 1)]), at % 1);
   if (T.lead && since < T.lead[1]) c = mix(hex(T.start), hex(T.lead[0]), clamp(since / 1.5));

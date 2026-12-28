@@ -8,28 +8,6 @@ const LAYOUTS = (() => {
   const ph = (src, cap) => `<figure class="shot"><img src="a/${src}" alt="">${cap ? `<figcaption>${cap}</figcaption>` : ''}</figure>`;
 
   const HTML = {
-    /* ---- 5: księga bajki ---- */
-    palace: map => `
-    <section id="s-story" class="book"><div class="leaf" data-fx="page">
-      <h2>Nasza bajka</h2>${ph('p-v1.jpg')}
-      <p class="story">Była sobie para, która postanowiła powiedzieć sobie „tak”.</p>
-      <p class="story">A każda dobra bajka potrzebuje gości.</p>
-      <p class="sign" id="x-sign"></p></div></section>
-    <section id="s-count" class="book"><div class="leaf" data-fx="page">
-      <h2>Wielki dzień</h2><p class="when" id="x-long"></p>
-      <p class="lbl">do balu zostało</p>${CD()}
-      <h3 id="o-month"></h3><div class="cal" id="cal"></div>
-      <a class="btn" id="ics" download="slub.ics">Dodaj do kalendarza</a></div></section>
-    <section id="s-planx" class="book"><div class="leaf" data-fx="page">
-      <h2>Przebieg balu</h2><div class="plan" id="plan"></div>${ph('p-v2.jpg')}</div></section>
-    <section id="s-place" class="book"><div class="leaf" data-fx="page">
-      <h2>Gdzie</h2><p class="place" id="o-venue2"></p><p class="town" id="o-town"></p>${map}
-      <a class="btn" id="go" target="_blank" rel="noopener">Prowadź do nas</a></div></section>
-    <section id="s-rsvp" class="book"><div class="leaf" data-fx="page">
-      <h2>Dopiszecie się?</h2><p class="note" id="o-rsvp"></p>
-      <input class="in" placeholder="Imię i nazwisko" autocomplete="off">${YN()}${GUESTS()}
-      <button class="btn" id="send">Potwierdzam</button><i class="stamp">♥</i></div></section>`,
-
     /* ---- 6: ogród ---- */
     butter: map => `
     <section id="s-garden"><h2 data-fx="rise">Nasz ogród</h2>
@@ -109,17 +87,16 @@ const LAYOUTS = (() => {
     // animacje liczone z pozycji przewijania: płynne w obie strony
     scroll(sm, vh) {
       if (!HTML[skin]) return;
-      if (dirty) { fx = all('[data-fx]').map(el => ({el, type: el.dataset.fx, top: absTop(el.dataset.fx === 'page' ? el.parentElement : el), k: -1})); dirty = false; last = -1; }
+      if (dirty) { fx = all('[data-fx]').map(el => ({el, type: el.dataset.fx, top: absTop(el), k: -1})); dirty = false; last = -1; }
       if (Math.abs(sm - last) < .2) return; last = sm;
       for (const f of fx) {
-        const raw = clamp((sm + vh * .96 - f.top) / (vh * (f.type === 'page' ? .55 : .34)));
+        const raw = clamp((sm + vh * .96 - f.top) / (vh * .34));
         if (f.type === 'tape' || f.type === 'tape2') { f.el.firstElementChild.style.transform = `translate3d(${f.type === 'tape' ? -120 - sm * .35 % 600 : -720 + sm * .35 % 600}px,0,0)`; continue; }
         if (f.type === 'reel') { const k = clamp((sm + vh * .8 - f.top) / (vh * 1.05)); f.el.style.transform = `translate3d(${-k * (f.el.scrollWidth - f.el.parentElement.clientWidth)}px,0,0)`; continue; }
         if (Math.abs(raw - f.k) < .002) continue; f.k = raw;
         const p = out(raw), r = 1 - p, s = f.el.style;
         s.opacity = clamp(raw * 1.8);
-        if (f.type === 'page') s.transform = `perspective(1100px) rotateY(${-62 * r}deg)`;
-        else if (f.type === 'rise') s.transform = `translate3d(0,${r * 46}px,0)`;
+        if (f.type === 'rise') s.transform = `translate3d(0,${r * 46}px,0)`;
         else if (f.type === 'drop') { const i = +f.el.className.match(/p(\d)/)[1], rot = [-6, 5, -3][i - 1]; s.transform = `translate3d(${r * (i % 2 ? -170 : 170)}px,${r * -90}px,0) rotate(${rot + r * (i % 2 ? -28 : 28)}deg) scale(${1 + r * .35})`; }
         else if (f.type === 'tilt') s.transform = `perspective(900px) rotateX(${38 * r}deg) translate3d(0,${r * 60}px,0)`;
         else if (f.type === 'bloom') { s.transform = `scale(${.4 + .6 * back(raw)})`; all('i', f.el).forEach((e, i) => e.style.transform = `rotate(${sm * .12 * (i % 2 ? -1 : 1) + r * 180}deg)`); }

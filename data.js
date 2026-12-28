@@ -14,7 +14,7 @@ const ADS = [
    cue: { pre: 5.6, n1: 6.3, sub: 7.4, flame: 7.8, date: 8.4, venue: 8.8, scroll: 9.4 },
    defaults: { name: 'Kasia', age: 30, date: '2027-06-05', time: '18:00', venue: 0, plan: 0, rsvp: '2027-05-20', real: true, mode: 'tap' } },
  { id: 'reklama5', theme: 'env', skin: 'palace', type: 'wedding', name: 'Reklama 5: ślub', film: 'a/p-film.mp4', first: 'a/p-first.jpg', last: 'a/p-last.jpg', back: 'a/p-bg.jpg', color: '#4a3a63',
-   cue: { pre: 8.8, n1: 9.4, date: 10.8, venue: 11.2, scroll: 11.6 },
+   cue: { pre: 9.3, n1: 9.7, date: 10.9, venue: 11.3, scroll: 11.9 },
    defaults: { bride: 'Ola', groom: 'Michał', date: '2027-05-22', time: '16:00', venue: 2, plan: 0, rsvp: '2027-04-10', real: true, mode: 'tap' } },
  { id: 'reklama6', theme: 'env', skin: 'butter', type: 'wedding', name: 'Reklama 6: ślub', film: 'a/m-film.mp4', first: 'a/m-first.jpg', last: 'a/m-last.jpg', back: 'a/m-bg.jpg', color: '#8d9a78',
    cue: { pre: 8.8, n1: 9.4, date: 10.8, venue: 11.2, scroll: 11.6 },

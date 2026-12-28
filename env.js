@@ -3,7 +3,7 @@ const ENV = (() => {
   const q = s => document.querySelector(s);
   const SKIN = {
     gift:    {seal: [.5, .68],  hint: 'dotknij, żeby rozpakować', head: 'Masz zaproszenie', spark: ['#ffe6a8', '#ffc979', '#fff6dd'], amb: 'gold'},
-    palace:  {seal: [.5, .497], hint: 'dotknij pieczęć', spark: ['#ffe6a8', '#f2c56b', '#fff6dd'], amb: 'gold'},
+    palace:  {seal: [.5, .497], hint: 'dotknij pieczęć', spark: [], amb: 'none', clean: true},   // bez poświat i iskier
     butter:  {seal: [.5, .497], hint: 'dotknij pieczęć', spark: ['#fff4cf', '#e7c56f', '#ffffff'], amb: 'petal'},
     neon:    {seal: [.5, .497], hint: 'dotknij, jeśli masz odwagę', spark: ['#ff4fd8', '#48e5ff', '#b98cff', '#ffffff'], amb: 'confetti'}
   };
@@ -23,6 +23,7 @@ const ENV = (() => {
   }
   const rand = (a, b) => a + Math.random() * (b - a);
   function burst() {
+    if (K.clean) return;
     const [sx, sy] = map(...K.seal, fw, fh);
     for (let i = 0; i < 150; i++) { const a = Math.random() * 6.283, f = rand(40, 420); parts.push({x: sx + Math.cos(a) * 18, y: sy + Math.sin(a) * 18, vx: Math.cos(a) * f, vy: Math.sin(a) * f - 50, r: rand(1.5, 6), l: 0, m: rand(.7, 1.8), c: K.spark[i % K.spark.length]}); }
   }
@@ -46,7 +47,7 @@ const ENV = (() => {
   function drawFx(dt, t) {
     fx.clearRect(0, 0, fw, fh);
     const [sx, sy, sc] = map(...K.seal, fw, fh);
-    if (opened >= 0) {
+    if (opened >= 0 && !K.clean) {
       opened += dt; fx.globalCompositeOperation = 'lighter';
       if (opened < 1.1) { const k = opened / 1.1; fx.globalAlpha = (1 - k) * .9; fx.strokeStyle = K.spark[0]; fx.lineWidth = 3 * (1 - k) + .5; fx.beginPath(); fx.arc(sx, sy, 60 * sc + k * fw * .8, 0, 7); fx.stroke(); }
       parts = parts.filter(p => (p.l += dt) < p.m);
@@ -69,17 +70,7 @@ const ENV = (() => {
       fl.fillStyle = g; fl.beginPath(); fl.moveTo(x + sway, y - h); fl.bezierCurveTo(x + w * 1.5, y - h * .4, x + w, y + 2 * s, x, y + 2 * s); fl.bezierCurveTo(x - w, y + 2 * s, x - w * 1.5, y - h * .4, x + sway, y - h); fl.fill();
     });
   }
-  // napisy na środku ekranu w trakcie lotu przez łuki (reklama 5), sterowane czasem filmu
-  const CAPS = [[1.7, 4, 'Dawno, dawno temu…'], [4.4, 6.8, 'było sobie<br>dwoje ludzi'], [7.1, 9.2, 'którzy chcą Was<br>mieć obok']];
-  let capEls;
-  function captions(t, vis) {
-    const box = q('#caps'); if (!box) return;
-    if (!capEls) { box.innerHTML = CAPS.map(c => `<p>${c[2]}</p>`).join(''); capEls = [...box.children]; }
-    CAPS.forEach(([a, b], i) => {
-      const k = Math.max(0, Math.min(1, (t - a) / .7, (b - t) / .6)), e = k * k * (3 - 2 * k), s = capEls[i].style;
-      s.opacity = e * vis; s.transform = `translate3d(0,${(1 - e) * 22 - (t - a) * 3}px,0) scale(${.94 + .06 * e})`;
-    });
-  }
+  let clock = 0; // czas filmu wygładzony między klatkami, żeby napisy leciały płynnie
   return {
     lead: 0,
     init() {
@@ -89,7 +80,7 @@ const ENV = (() => {
         q('#s-arch').append(q('#plan'));
         document.querySelectorAll('#s-place > h2').forEach((h, i) => { if (i) h.remove(); });
         q('#s-gallery').remove();
-      } else LAYOUTS.build(AD.skin);
+      } else if (AD.skin === 'palace') BOOK.build(); else LAYOUTS.build(AD.skin);
       document.querySelectorAll('.reply').forEach(b => b.onclick = () => scroller.scrollTo({top: absTop(q('#s-rsvp')), behavior: 'smooth'}));
     },
     fill(v, d) {
@@ -105,6 +96,7 @@ const ENV = (() => {
       q('#e-venue').textContent = v[0] + ', ' + v[1];
       const col = {gift: ['#fff3dc', 'rgba(40,14,50,.95)'], palace: ['#fff6e6', 'rgba(50,20,60,.95)'], butter: ['#5b4a26', 'rgba(255,255,255,1)'], neon: ['#fff0fc', 'rgba(255,60,200,1)']}[AD.skin];
       const pen = prepName(q('#e-name'), title, {gift: 74, palace: 52, butter: 52, neon: 62}[AD.skin], ...col); pen.cue = 'n1'; pen.dur = 2;
+      if (K.clean) { pen.quiet = true; }   // bez świecącej kropki przy pisaniu
       // część pod filmem
       if (AD.skin === 'gift') {
         q('#e-invite-h').textContent = 'Świętuj ze mną';
@@ -112,12 +104,12 @@ const ENV = (() => {
         q('#e-sign').textContent = who;
         q('#e-day').textContent = 'Dzień imprezy';
         q('#e-long').textContent = long; q('#e-week').textContent = day + ', godz. ' + S.time;
-      } else LAYOUTS.fill(v, d);
+      } else if (AD.skin === 'palace') BOOK.fill(); else LAYOUTS.fill(v, d);
       return [pen];
     },
     start() {
       [fx, fw, fh] = size(q('#tapfx')); if (AD.skin === 'gift') [fl, lw, lh] = size(q('#flames'));
-      opened = -1; amb = 0; lit = -1; captions(99, 0); parts = []; motes = ambient(K.amb === 'gold' ? 34 : 24);
+      opened = -1; amb = 0; lit = -1; clock = 0; parts = []; motes = K.clean ? [] : ambient(K.amb === 'gold' ? 34 : 24);
       q('#dust').style.opacity = 0; q('#sticky').classList.remove('on');
       const i = q('#intro-e'); i.style.display = 'block'; i.style.opacity = 1;
       i.querySelector('.h1').textContent = K.head || ''; i.querySelector('.h2').textContent = K.hint;
@@ -131,7 +123,11 @@ const ENV = (() => {
       const vis = Math.max(0, 1 - scroller.scrollTop / (fh * .7));
       q('#tapfx').style.opacity = vis;
       if (vis > 0) drawFx(dt, now / 1000);
-      if (AD.skin === 'palace') captions(vis > 0 && !done ? film.currentTime : 99, vis);
+      if (AD.skin === 'palace') {
+        clock = film.paused ? film.currentTime : Math.max(film.currentTime - .04, Math.min(film.currentTime + .04, clock + dt));
+        if (!done) BOOK.captions(fx, fw, fh, clock, vis);
+        if (t >= AD.cue.scroll && !pens.some(p => p.start)) BOOK.show(film);
+      }
       if (fl && t >= AD.cue.flame) { lit = Math.max(0, lit) + dt; if (vis > 0) drawFlames(now / 1000); }
     },
     scroll(sm, vh) {

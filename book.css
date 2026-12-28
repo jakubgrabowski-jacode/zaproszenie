@@ -1,0 +1,89 @@
+/* ===== Reklama 5: księga bajki ===== */
+.t-env.k-palace #back{background-image:none!important;background:radial-gradient(circle at 50% 30%,#6a5386,#2e2142 75%)}
+.k-palace,.k-palace body{--bg:#3a2b52}
+.k-palace .names{color:#fff6e6;text-shadow:0 1px 2px rgba(38,14,52,.9),0 2px 5px rgba(38,14,52,.55)}
+.k-palace #s-hero .hint,.k-palace #foot,.k-palace #sticky{display:none!important}
+.k-palace #final{background:#fbf4e4;color:#4a2a3a}
+
+#book{position:fixed;left:0;top:0;width:100vw;height:var(--H,100lvh);overflow:hidden;visibility:hidden;touch-action:none;
+  padding:calc(env(safe-area-inset-top) + 18px) 0 calc(env(safe-area-inset-bottom) + 60px);box-sizing:border-box;color:#4a2a3a;-webkit-user-select:none;user-select:none}
+#book.on{visibility:visible}
+#book.on{background:radial-gradient(circle at 50% 30%,#6a5386,#2a1d3e 75%)}
+#b-stack{position:absolute;inset:0;pointer-events:none}
+.leaf{position:absolute;left:calc(50% - 170px * var(--k));top:var(--y);width:calc(340px * var(--k));height:calc(620px * var(--k));transform-origin:left center;backface-visibility:hidden;-webkit-backface-visibility:hidden;pointer-events:auto;will-change:transform}
+.leaf .sheet{position:absolute;left:0;top:0;width:340px;height:620px;box-sizing:border-box;transform:scale(var(--k));transform-origin:0 0;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:30px 30px 34px 34px;border-radius:4px 14px 14px 4px;
+  background:linear-gradient(90deg,#d9c7a2 0,#f6ecd6 14px,#fbf4e4 34px,#fdf8ec 100%);box-shadow:0 18px 40px rgba(10,4,20,.55),5px 2px 0 -1px #e8dbbd,9px 4px 0 -2px #cdbb95}
+.leaf .sheet:before{content:'';position:absolute;inset:11px 11px 11px 18px;border:1px solid #b8924f;border-radius:2px 9px 9px 2px;pointer-events:none}
+/* okładka: cały ekran */
+.leaf.front{left:0;top:0;width:100%;height:100%}
+.leaf.front .sheet{width:100%;height:100%;transform:none;padding:0;border-radius:0;background:none;box-shadow:none;display:block}
+.leaf.front .sheet:before{display:none}
+.front .frame{position:absolute;left:0;top:0;width:100%;height:100%}
+.front .names,.front .names *{transition:none!important;animation:none!important}
+.leaf .curl,.leaf .shade{position:absolute;inset:0;pointer-events:none;opacity:0;border-radius:inherit}
+.leaf .curl{background:linear-gradient(90deg,rgba(60,30,20,0) 30%,rgba(60,30,20,.28) 44%,rgba(255,250,236,.75) 52%,rgba(60,30,20,.34) 62%,rgba(60,30,20,0) 76%);background-size:300% 100%}
+.leaf .shade{background:linear-gradient(90deg,rgba(30,10,30,.85),rgba(30,10,30,.15))}
+
+.leaf h2{font:400 46px/1.15 GV,cursive;margin:0 0 12px}
+.leaf h3{font:400 28px GV,cursive;margin:8px 0 2px}
+.leaf .story{font:500 19px/1.4 CG,serif;margin:14px 0 0;text-wrap:balance}
+.leaf .sign{font:400 36px/1.3 GV,cursive;color:#8a6a2a;margin:14px 0 0}
+.leaf .lbl{font:italic 500 18px CG,serif;margin:12px 0 8px}
+.leaf .when{font:600 20px CG,serif;margin:0}
+.leaf .note{font:italic 500 18px CG,serif;margin:0 0 6px}
+.leaf .place{font:600 27px/1.15 CG,serif;margin:14px 0 0}
+.leaf .town{font:500 16px CG,serif;margin:4px 0 0;opacity:.8}
+.bshot{margin:0;flex-shrink:0;overflow:hidden;border:5px solid #e7d3a6}
+.bshot img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.bshot.arch{width:210px;height:262px;border-radius:115px 115px 6px 6px}
+.bshot.wide{width:266px;height:142px;border-radius:8px}
+.leaf .cd{display:flex;gap:6px;margin:0}
+.leaf .cd div{width:62px;padding:7px 0 5px;border:1px solid #b8924f;border-radius:12px;background:none}
+.leaf .cd b{display:block;font-size:27px;height:33px;font-variant-numeric:tabular-nums lining-nums}
+.leaf .cd small{font-size:13px;opacity:.75}
+.leaf .cal{width:100%;max-width:266px;font-size:15px;flex-shrink:0}
+.leaf .cal i{padding:3px 0}
+.leaf .cal i.on:before{font-size:36px;color:#e7b9a8}
+.leaf .cal i.on b{font-size:14px}
+.leaf .btn{width:100%;max-width:270px;margin:16px 0 0;padding:12px;font-size:17px;background:#4a2a3a;border-color:#4a2a3a;color:#fbf4e4;flex-shrink:0}
+.leaf .btn.o{background:none;color:#4a2a3a}
+.leaf .btn.sel{background:#4a2a3a;color:#fbf4e4}
+.leaf .plan{width:100%;max-width:276px;margin:0 0 22px;text-align:left}
+.leaf .plan:before{display:none}
+.leaf .plan p{display:flex;gap:14px;align-items:baseline;margin:0;padding:10px 0;border-bottom:1px dotted #b8924f;font:600 18px CG,serif;text-transform:none;letter-spacing:0;opacity:1!important;transform:none!important}
+.leaf .plan p+p:before{display:none}
+.leaf .plan b{width:52px;flex-shrink:0;display:block;font-size:18px;color:#8a6a2a}
+.leaf .plan span{display:none}
+.leaf .map{width:100%;max-width:276px;height:136px;margin:12px 0 0;border-radius:8px;background:#e9efe4}
+.leaf .map #route{stroke-dashoffset:0!important}
+.leaf .in{max-width:276px;color:#4a2a3a;border-color:#b8924f;font-size:19px;padding:12px 2px;box-sizing:border-box}
+.leaf .in::placeholder{color:#8a6a72}
+.leaf .row{display:flex;gap:10px;width:100%;max-width:276px}
+.leaf .row .btn{flex:1;margin-top:16px}
+.leaf .step button{border-color:#4a2a3a;color:#4a2a3a}
+.leaf .stamp{margin:16px auto -8px;flex-shrink:0;pointer-events:none}
+
+#b-hint{position:absolute;left:0;right:0;width:max-content;margin:0 auto;bottom:calc(env(safe-area-inset-bottom) + 24px);z-index:30;padding:11px 20px;border-radius:40px;
+  background:rgba(255,250,240,.93);border:1px solid rgba(169,128,58,.6);color:#6d2233;font:600 15px CG,serif;letter-spacing:3px;text-transform:uppercase;white-space:nowrap;pointer-events:none;animation:swipe 1.7s ease-in-out infinite}
+#b-hint b{letter-spacing:0;font-size:19px}
+@keyframes swipe{0%,100%{transform:translateX(10px)}55%{transform:translateX(-14px)}}
+#book.opened #b-hint{display:none}
+#b-nav{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:30;display:flex;justify-content:center;align-items:center;gap:16px;opacity:0;pointer-events:none;transition:opacity .4s}
+#book.opened #b-nav{opacity:1;pointer-events:auto}
+#b-nav button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(251,244,228,.55);background:none;color:#fbf4e4;font:400 24px/1 serif;padding:0 0 4px}
+#b-nav button:disabled{opacity:.25}
+#b-dots{display:flex;gap:7px}
+#b-dots i{width:7px;height:7px;border-radius:50%;background:rgba(251,244,228,.35);transition:.3s}
+#b-dots i.on{background:#f3d9a8;transform:scale(1.35)}
+#b-num{display:none}
+/* po kontroli: przyciski w jednej linii, czytelny licznik i kalendarz */
+.leaf .btn{letter-spacing:1px;white-space:nowrap}
+.leaf .row .btn{font-size:15px;padding-left:2px;padding-right:2px}
+.leaf .cd{border:0;background:none;box-shadow:none;padding:0}
+.leaf .plan b{letter-spacing:0}
+.leaf .cal i.on b{color:#3d0a16}
+/* drobne napisy na niebie: czytelne, z ostrym cieniem zamiast poświaty */
+.k-palace .e-pre,.k-palace .e-date,.k-palace .e-ven{text-shadow:0 1px 1px #2a0f3a,0 0 2px #2a0f3a,0 2px 4px rgba(42,15,58,.7)}
+.k-palace .e-pre{font-size:17px}
+.k-palace .e-ven{font-size:17px}
